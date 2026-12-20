@@ -29,7 +29,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 # Main
 file(GLOB_RECURSE xpilot_core_sources CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} STATIC ${xpilot_core_sources})
-target_include_directories(${PROJECT_NAME} PRIVATE src)
+target_include_directories(${PROJECT_NAME} PUBLIC src)
 target_compile_definitions(${PROJECT_NAME} PRIVATE GLFW_INCLUDE_NONE)
 target_link_libraries(${PROJECT_NAME} PRIVATE
         glm::glm

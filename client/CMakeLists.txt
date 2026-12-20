@@ -55,7 +55,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 # Assets
 add_custom_target(assets ALL
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/assets
-        $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets
+        ${CMAKE_SOURCE_DIR}/client/assets
+        $<TARGET_FILE_DIR:${PROJECT_NAME}>/client/assets
 )
 add_dependencies(${PROJECT_NAME} assets)
