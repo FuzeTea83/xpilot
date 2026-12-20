@@ -26,13 +26,31 @@ Packet *Connection::decode(ByteBuffer *buffer)
     return PacketRegistry::createPacket(packetId, ByteBuffer(*buffer, buffer->remaining(), buffer->position()));
 }
 
-Connection::Connection(Socket &socket, const PacketListener &listener, const PacketFlow flow, ByteBuffer *buffer)
+Connection::Connection(Socket &socket, PacketListener &listener, const PacketFlow flow, ByteBuffer *buffer)
     : _socket(socket),
       _listener(listener),
       _flow(flow),
       _buffer(buffer) {}
 
-Connection::~Connection() {}
+Connection::Connection(Connection &&other) noexcept
+    : _socket(other._socket),
+      _listener(other._listener),
+      _flow(other._flow),
+      _buffer(other._buffer) { other._buffer = nullptr; }
+
+Connection &Connection::operator=(Connection &&other) noexcept
+{
+    if (this != &other)
+    {
+        _socket = std::move(other._socket);
+        _listener = other._listener;
+        _flow = std::move(other._flow);
+        delete _buffer;
+        _buffer = other._buffer;
+        other._buffer = nullptr;
+    }
+    return *this;
+}
 
 void Connection::send(Packet &packet) const
 {

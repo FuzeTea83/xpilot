@@ -32,9 +32,9 @@ public:
 
     Socket operator=(Socket &other) = delete;
 
-    Socket(Socket &&other) = delete;
+    Socket(Socket &&other) noexcept;
 
-    Socket operator=(Socket &&other) = delete;
+    Socket &operator=(Socket &&other) noexcept;
 
     int bind(sockaddr_in *addr) const;
 
@@ -50,7 +50,6 @@ public:
 
     void close();
 };
-
 
 
 #endif //XPILOT_CORE_SOCKET_HPP

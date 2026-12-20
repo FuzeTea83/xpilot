@@ -5,7 +5,7 @@
 Socket::Socket()
 {
 #ifdef _WIN32
-    _s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) };
+    _s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 #else
     _s = socket(AF_INET, SOCK_STREAM, 0);
     constexpr int yes = 1;
@@ -14,6 +14,19 @@ Socket::Socket()
 }
 
 Socket::~Socket() { if (!closed) { close(); } }
+
+Socket::Socket(Socket &&other) noexcept : _s(other._s), closed(other.closed) { other.closed = true; }
+
+Socket &Socket::operator=(Socket &&other) noexcept
+{
+    if (this != &other)
+    {
+        _s = other._s;
+        closed = other.closed;
+        other.closed = true;
+    }
+    return *this;
+}
 
 int Socket::bind(sockaddr_in *addr) const
 {
