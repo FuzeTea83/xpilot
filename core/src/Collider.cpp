@@ -15,9 +15,9 @@ bool checkCollision(const GameObject &obj1, const GameObject &obj2)
 bool checkCollision(const GameObject &obj, const Obstacle &obstacle)
 {
     const double closestX = std::clamp(obj.getX() + obj.getSize() / 2.0f, static_cast<double>(obstacle.x),
-                                      static_cast<double>(obstacle.x) + Obstacle::size);
+                                      static_cast<double>(obstacle.x) + OBSTACLE_SIZE);
     const double closestY = std::clamp(obj.getY() + obj.getSize() / 2.0f, static_cast<double>(obstacle.y),
-                                      static_cast<double>(obstacle.y) + Obstacle::size);
+                                      static_cast<double>(obstacle.y) + OBSTACLE_SIZE);
     const double dx = obj.getX() - closestX;
     const double dy = obj.getY() - closestY;
     return dx * dx + dy * dy <= obj.getSize() * obj.getSize();

@@ -3,7 +3,6 @@
 
 #include <optional>
 
-#include "world/Obstacle.hpp"
 #include "world/object/GameObject.hpp"
 
 namespace Collider
