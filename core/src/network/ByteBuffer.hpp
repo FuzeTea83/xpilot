@@ -12,17 +12,18 @@ class ByteBuffer
     uint16_t _position;
     int32_t _mark;
 
-    ByteBuffer(uint8_t *const buff, const uint16_t capacity, const uint16_t offset, const uint16_t limit,
-               const uint16_t position)
-        : _buffer(buff + offset), _capacity(capacity), _limit(limit), _position(position), _mark(-1) {}
-
 public:
     ByteBuffer(uint8_t *const buff, const uint16_t capacity, const uint16_t offset = 0)
-        : _buffer(buff + offset), _capacity(capacity), _limit(capacity), _position(0), _mark(-1) {}
+        : _buffer(buff + offset),
+          _capacity(capacity),
+          _limit(capacity),
+          _position(0),
+          _mark(-1) {}
 
 
     ByteBuffer(const ByteBuffer &copy, const uint16_t capacity, const uint16_t offset = 0)
-        : _buffer(copy._buffer + offset), _capacity(copy._capacity < capacity ? copy._capacity : capacity),
+        : _buffer(copy._buffer + offset),
+          _capacity(copy._capacity < capacity ? copy._capacity : capacity),
           _limit(_capacity),
           _position(0), _mark(-1) {}
 
@@ -141,7 +142,7 @@ public:
 
         if (_position <= _limit - readSize)
         {
-            T *const ptr = reinterpret_cast<T *>(_buffer + _position);
+            const T *const ptr = reinterpret_cast<T *>(_buffer + _position);
             _position += readSize;
 
             return ptr;
@@ -207,7 +208,10 @@ public:
 
         if (position < _limit - write_size)
         {
-            for (uint16_t i = 0; i < n; i += 1) *reinterpret_cast<T *>(_buffer + position + i * sizeof(T)) = values[i];
+            for (uint16_t i = 0; i < n; i += 1)
+            {
+                *reinterpret_cast<T *>(_buffer + position + i * sizeof(T)) = values[i];
+            }
 
             return 0;
         }
