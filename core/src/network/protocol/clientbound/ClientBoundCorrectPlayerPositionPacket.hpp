@@ -19,5 +19,4 @@ struct ClientBoundCorrectPlayerPositionPacket : Packet
     PacketId getPacketId() override;
 };
 
-
 #endif //XPILOT_CORE_CLIENT_BOUND_CORRECT_PLAYER_POSITION_PACKET_HPP

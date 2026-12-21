@@ -3,17 +3,17 @@
 
 #include <optional>
 
-#include "world/object/GameObject.hpp"
+#include "world/object/Entity.hpp"
 
 namespace Collider
 {
-    bool checkCollision(const GameObject& obj1, const GameObject& obj2);
+    bool checkCollision(const Entity& entity1, const Entity& entity2);
 
-    bool checkCollision(const GameObject& obj, const Obstacle& obstacle);
+    bool checkCollision(const Entity& entity, const Obstacle& obstacle);
 
-    std::optional<Obstacle> checkCollisionWithObstacle(const GameObject& obj);
+    std::optional<Obstacle> checkCollisionWithObstacle(const Entity& entity);
 
-    std::optional<GameObjectId> checkCollisionWithGameObject(const GameObject& obj);
+    std::optional<EntityId> checkCollisionWithEntity(const Entity& entity);
 }
 
 #endif //XPILOT_CORE_COLLIDER_HPP

@@ -19,13 +19,13 @@ struct Obstacle
 
 using Chunk = std::vector<Obstacle>;
 
-class GameObject;
+class Entity;
 
 class World
 {
     const long _seed;
     Chunk *_chunks = nullptr;
-    std::vector<GameObject *> _gameObjects;
+    std::vector<Entity *> _entities;
 
     void generateObstacles() const;
 
@@ -34,7 +34,7 @@ public:
 
     ~World();
 
-    std::vector<GameObject *> getGameObjects() const;
+    std::vector<Entity *> getEntities() const;
 
     World(const World &) = delete;
 

@@ -1,0 +1,22 @@
+#ifndef XPILOT_CORE_CLIENT_BOUND_REMOVE_ENTITY_PACKET_HPP
+#define XPILOT_CORE_CLIENT_BOUND_REMOVE_ENTITY_PACKET_HPP
+
+#include "network/protocol/Packet.hpp"
+#include "world/object/Entity.hpp"
+
+struct ClientBoundRemoveEntityPacket : Packet
+{
+    const EntityId id;
+
+    explicit ClientBoundRemoveEntityPacket(EntityId id);
+
+    explicit ClientBoundRemoveEntityPacket(ByteBuffer &buffer);
+
+    ByteBuffer *write() override;
+
+    void handle(const PacketListener &listener) override;
+
+    PacketId getPacketId() override;
+};
+
+#endif //XPILOT_CORE_CLIENT_BOUND_REMOVE_ENTITY_PACKET_HPP

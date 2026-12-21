@@ -1,15 +1,15 @@
-#ifndef XPILOT_CORE_GAME_OBJECT_HPP
-#define XPILOT_CORE_GAME_OBJECT_HPP
+#ifndef XPILOT_CORE_ENTITY_HPP
+#define XPILOT_CORE_ENTITY_HPP
 
 #include <cmath>
 
 #include "world/World.hpp"
 
-using GameObjectId = uint16_t;
+using EntityId = uint16_t;
 
-class GameObject
+class Entity
 {
-    GameObjectId _id;
+    EntityId _id;
     const World &_world;
     double _x;
     double _y;
@@ -19,13 +19,13 @@ class GameObject
     bool removed = false;
 
 public:
-    GameObject(const GameObjectId id, const World &world, const double x = 0.0, const double y = 0.0,
+    Entity(const EntityId id, const World &world, const double x = 0.0, const double y = 0.0,
                const double rotation = 0.0)
         : _id(id), _world(world), _x(x), _y(y), _rotation(rotation) {}
 
-    virtual ~GameObject() = default;
+    virtual ~Entity() = default;
 
-    GameObjectId getId() const { return _id; }
+    EntityId getId() const { return _id; }
 
     double getX() const { return _x; }
 
@@ -70,4 +70,4 @@ public:
     bool isRemoved() const { return removed; }
 };
 
-#endif //XPILOT_CORE_GAME_OBJECT_HPP
+#endif //XPILOT_CORE_ENTITY_HPP

@@ -2,16 +2,16 @@
 #define XPILOT_CORE_CLIENT_BOUND_PLAYER_MOVE_PACKET_HPP
 
 #include "network/protocol/Packet.hpp"
-#include "world/object/GameObject.hpp"
+#include "world/object/Entity.hpp"
 
 struct ClientBoundPlayerMovePacket : Packet
 {
-    const GameObjectId id;
+    const EntityId id;
     const double x;
     const double y;
     const double rotation;
 
-    explicit ClientBoundPlayerMovePacket(GameObjectId id, double x, double y, double rotation);
+    explicit ClientBoundPlayerMovePacket(EntityId id, double x, double y, double rotation);
 
     explicit ClientBoundPlayerMovePacket(ByteBuffer &buffer);
 

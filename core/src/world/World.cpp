@@ -27,12 +27,12 @@ World::World(const long seed)
 
 World::~World() { delete[] _chunks; }
 
-std::vector<GameObject *> World::getGameObjects() const { return _gameObjects; }
+std::vector<Entity *> World::getEntities() const { return _entities; }
 
 World::World(World &&other) noexcept
     : _seed(other._seed),
       _chunks(other._chunks),
-      _gameObjects(std::move(other._gameObjects)) { other._chunks = nullptr; }
+      _entities(std::move(other._entities)) { other._chunks = nullptr; }
 
 World &World::operator=(World &&other) noexcept
 {
@@ -40,7 +40,7 @@ World &World::operator=(World &&other) noexcept
     {
         delete[] _chunks;
         _chunks = other._chunks;
-        _gameObjects = std::move(other._gameObjects);
+        _entities = std::move(other._entities);
         other._chunks = nullptr;
     }
     return *this;
@@ -52,6 +52,5 @@ const Chunk &World::getChunk(const uint16_t x, const uint16_t y) const { return 
 
 const Chunk &World::getChunk(const double x, const double y) const
 {
-    return _chunks[static_cast<size_t>(x / CHUNK_SIZE) * WORLD_SIZE_IN_CHUNKS
-                   + static_cast<size_t>(y / CHUNK_SIZE)];
+    return _chunks[static_cast<size_t>(x / CHUNK_SIZE) * WORLD_SIZE_IN_CHUNKS + static_cast<size_t>(y / CHUNK_SIZE)];
 }

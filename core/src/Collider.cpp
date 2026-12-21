@@ -4,31 +4,31 @@
 
 namespace Collider
 {
-bool checkCollision(const GameObject &obj1, const GameObject &obj2)
+bool checkCollision(const Entity &entity1, const Entity &entity2)
 {
-    const double dx = obj1.getX() - obj2.getX();
-    const double dy = obj1.getY() - obj2.getY();
-    return dx * dx + dy * dy <= obj1.getSize() * obj1.getSize() + obj2.getSize() * obj2.getSize();
+    const double dx = entity1.getX() - entity2.getX();
+    const double dy = entity1.getY() - entity2.getY();
+    return dx * dx + dy * dy <= entity1.getSize() * entity1.getSize() + entity2.getSize() * entity2.getSize();
 }
 
 
-bool checkCollision(const GameObject &obj, const Obstacle &obstacle)
+bool checkCollision(const Entity &entity, const Obstacle &obstacle)
 {
-    const double closestX = std::clamp(obj.getX() + obj.getSize() / 2.0f, static_cast<double>(obstacle.x),
+    const double closestX = std::clamp(entity.getX() + entity.getSize() / 2.0f, static_cast<double>(obstacle.x),
                                       static_cast<double>(obstacle.x) + OBSTACLE_SIZE);
-    const double closestY = std::clamp(obj.getY() + obj.getSize() / 2.0f, static_cast<double>(obstacle.y),
+    const double closestY = std::clamp(entity.getY() + entity.getSize() / 2.0f, static_cast<double>(obstacle.y),
                                       static_cast<double>(obstacle.y) + OBSTACLE_SIZE);
-    const double dx = obj.getX() - closestX;
-    const double dy = obj.getY() - closestY;
-    return dx * dx + dy * dy <= obj.getSize() * obj.getSize();
+    const double dx = entity.getX() - closestX;
+    const double dy = entity.getY() - closestY;
+    return dx * dx + dy * dy <= entity.getSize() * entity.getSize();
 }
 
-std::optional<Obstacle> checkCollisionWithObstacle(const GameObject &obj)
+std::optional<Obstacle> checkCollisionWithObstacle(const Entity &entity)
 {
-    const auto &chunk = obj.getWorld().getChunk(obj.getX(), obj.getY());
+    const auto &chunk = entity.getWorld().getChunk(entity.getX(), entity.getY());
     for (const auto &obstacle : chunk)
     {
-        if (checkCollision(obj, obstacle))
+        if (checkCollision(entity, obstacle))
         {
             return std::make_optional(obstacle);
         }
@@ -36,14 +36,14 @@ std::optional<Obstacle> checkCollisionWithObstacle(const GameObject &obj)
     return std::nullopt;
 }
 
-std::optional<GameObjectId> checkCollisionWithGameObject(const GameObject &obj)
+std::optional<EntityId> checkCollisionWithEntity(const Entity &entity)
 {
-    const auto &gameObjects = obj.getWorld().getGameObjects();
-    for (const auto &otherObj : gameObjects)
+    const auto &entities = entity.getWorld().getEntities();
+    for (const auto &e : entities)
     {
-        if (obj.getId() != otherObj->getId() && checkCollision(obj, *otherObj))
+        if (entity.getId() != e->getId() && checkCollision(entity, *e))
         {
-            return std::make_optional(otherObj->getId());
+            return std::make_optional(e->getId());
         }
     }
     return std::nullopt;
