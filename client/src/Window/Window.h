@@ -28,9 +28,14 @@ public:
     void SetEventCallback(const std::function<void(Event&)>& callback) { m_EventCallback = callback; }
     SDL_Window* GetSDLWindow() const { return m_Window; }
 
+    bool IsFullscreen() const { return m_IsFullscreen; }
+    void SetFullscreen(bool fullscreen);
+
 private:
     SDL_Window* m_Window;
     SDL_Renderer* m_Renderer;
+
+    bool m_IsFullscreen = false;
 
     std::function<void(Event&)> m_EventCallback;
 

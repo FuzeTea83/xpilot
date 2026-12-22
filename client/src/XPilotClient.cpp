@@ -14,7 +14,7 @@ XPilotClient::XPilotClient(const std::vector<std::string>& args)
 
     SDL_Init(SDL_INIT_VIDEO);
 
-    m_Window = std::make_shared<Window>(Window::WindowProperties{800, 600, "XPilot"});
+    m_Window = std::make_shared<Window>(Window::WindowProperties{1920, 1080, "XPilot"});
     m_Window->SetEventCallback(BIND_FN(OnEvent));
 
     m_Renderer = m_Window->GetRenderer();
@@ -54,6 +54,19 @@ void XPilotClient::Render()
 void XPilotClient::RenderImGui()
 {
     ImGuiIO& io = ImGui::GetIO();
+
+    ImGui::BeginMainMenuBar();
+    {
+        ImGui::MenuItem("XPilot", 0, false, false);
+        if (ImGui::BeginMenu("File"))
+        {
+            if (ImGui::MenuItem("Fullscreen", 0, m_Window->IsFullscreen())) m_Window->SetFullscreen(!m_Window->IsFullscreen());
+            ImGui::Separator();
+            if (ImGui::MenuItem("Exit", "Alt + F4")) m_Running = false;
+            ImGui::EndMenu();
+        }
+    }
+    ImGui::EndMainMenuBar();
 
     ImGui::Begin("XPilot Client");
     {
