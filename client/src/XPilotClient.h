@@ -11,10 +11,11 @@ class XPilotClient
 {
 public:
     XPilotClient(const std::vector<std::string>& args);
-    ~XPilotClient() = default;
+    ~XPilotClient();
 
     void Run();
     void Render();
+    void RenderImGui();
     void OnEvent(Event& event);
 
     bool OnWindowClosedEvent(WindowClosedEvent& event);

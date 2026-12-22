@@ -4,9 +4,13 @@
 #include <functional>
 #include <string>
 
+#include "SDL3/SDL_events.h"
+
 enum class EventType
 {
-    WindowClosed
+    WindowClosed,
+    MouseMoved, MouseScrolled, MouseButtonPressed, MouseButtonReleased,
+    KeyPressed, KeyReleased
 };
 
 #define EVENT_CLASS_TYPE(type) static EventType GetStaticType() { return EventType::type; } \
@@ -26,6 +30,7 @@ public:
 public:
     bool Handled = false;
     uint32_t WindowID = 0;
+    SDL_Event* SDLEvent = nullptr;
 };
 
 class EventDispatcher

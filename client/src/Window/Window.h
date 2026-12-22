@@ -26,6 +26,7 @@ public:
     SDL_Renderer* GetRenderer() const { return m_Renderer; }
     std::function<void(Event&)> GetEventCallback() const { return m_EventCallback; }
     void SetEventCallback(const std::function<void(Event&)>& callback) { m_EventCallback = callback; }
+    SDL_Window* GetSDLWindow() const { return m_Window; }
 
 private:
     SDL_Window* m_Window;
