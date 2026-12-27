@@ -1,0 +1,92 @@
+#include "WorldRenderer.h"
+
+void WorldRenderer::Render(std::shared_ptr<World> world, const glm::vec2& cameraPosition)
+{
+    m_Stats.m_NumObstaclesDrawn = 0;
+    float screenObstacleSize = m_ScreenSize.y / WORLD_VERTICAL_SCALE;
+
+    SDL_SetRenderDrawColor(m_Renderer, 128, 128, 0, 255);
+
+    auto chunksToRender = GetChunkToRender(world, cameraPosition);
+
+    for (auto chunk : chunksToRender)
+    {
+        for (const Obstacle& obstacle : *chunk.chunk)
+        {
+            glm::vec2 obstaclePosition = {obstacle.x + chunk.position.x * CHUNK_SIZE, obstacle.y + chunk.position.y * CHUNK_SIZE};
+            //glm::vec2 obstaclePosition = {obstacle.x, obstacle.y};
+            glm::vec2 obstacleRelativePosition = obstaclePosition - cameraPosition;
+            glm::vec2 screenPos = {obstacleRelativePosition.x * screenObstacleSize + m_ScreenSize.x / 2, obstacleRelativePosition.y * screenObstacleSize + m_ScreenSize.y / 2};
+
+            SDL_FRect frect = {screenPos.x, screenPos.y, screenObstacleSize, screenObstacleSize};
+            SDL_RenderFillRect(m_Renderer, &frect);
+            m_Stats.m_NumObstaclesDrawn++;
+        }
+    }
+}
+
+std::vector<WorldRenderer::ChunkToRender> WorldRenderer::GetChunkToRender(std::shared_ptr<World> world, const glm::vec2& cameraPosition)
+{
+    std::vector<ChunkToRender> chunksToRender;
+    ChunkToRender chunkToRender{};
+    chunkToRender.chunk = &world->getChunk(cameraPosition.x, cameraPosition.y);
+    chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE), static_cast<int>(cameraPosition.y / CHUNK_SIZE)};
+    chunksToRender.push_back(chunkToRender);
+    if (cameraPosition.y - CHUNK_SIZE >= 0)
+    {
+        if (cameraPosition.x - CHUNK_SIZE >= 0)
+        {
+            chunkToRender = ChunkToRender{};
+            chunkToRender.chunk = &world->getChunk(cameraPosition.x - CHUNK_SIZE, cameraPosition.y - CHUNK_SIZE);
+            chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE) - 1, static_cast<int>(cameraPosition.y / CHUNK_SIZE) - 1};
+            chunksToRender.push_back(chunkToRender);
+        }
+        chunkToRender = ChunkToRender{};
+        chunkToRender.chunk = &world->getChunk(cameraPosition.x, cameraPosition.y - CHUNK_SIZE);
+        chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE), static_cast<int>(cameraPosition.y / CHUNK_SIZE) - 1};
+        chunksToRender.push_back(chunkToRender);
+        if (cameraPosition.x + CHUNK_SIZE < WORLD_SIZE)
+        {
+            chunkToRender = ChunkToRender{};
+            chunkToRender.chunk = &world->getChunk(cameraPosition.x + CHUNK_SIZE, cameraPosition.y - CHUNK_SIZE);
+            chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE) + 1, static_cast<int>(cameraPosition.y / CHUNK_SIZE) - 1};
+            chunksToRender.push_back(chunkToRender);
+        }
+    }
+    if (cameraPosition.x - CHUNK_SIZE >= 0)
+    {
+        chunkToRender = ChunkToRender{};
+        chunkToRender.chunk = &world->getChunk(cameraPosition.x - CHUNK_SIZE, cameraPosition.y);
+        chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE) - 1, static_cast<int>(cameraPosition.y / CHUNK_SIZE)};
+        chunksToRender.push_back(chunkToRender);
+    }
+    if (cameraPosition.x + CHUNK_SIZE < WORLD_SIZE)
+    {
+        chunkToRender = ChunkToRender{};
+        chunkToRender.chunk = &world->getChunk(cameraPosition.x + CHUNK_SIZE, cameraPosition.y);
+        chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE) + 1, static_cast<int>(cameraPosition.y / CHUNK_SIZE)};
+        chunksToRender.push_back(chunkToRender);
+    }
+    if (cameraPosition.y + CHUNK_SIZE < WORLD_SIZE)
+    {
+        if (cameraPosition.x - CHUNK_SIZE >= 0)
+        {
+            chunkToRender = ChunkToRender{};
+            chunkToRender.chunk = &world->getChunk(cameraPosition.x - CHUNK_SIZE, cameraPosition.y + CHUNK_SIZE);
+            chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE) - 1, static_cast<int>(cameraPosition.y / CHUNK_SIZE) + 1};
+            chunksToRender.push_back(chunkToRender);
+        }
+        chunkToRender = ChunkToRender{};
+        chunkToRender.chunk = &world->getChunk(cameraPosition.x, cameraPosition.y + CHUNK_SIZE);
+        chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE), static_cast<int>(cameraPosition.y / CHUNK_SIZE) + 1};
+        chunksToRender.push_back(chunkToRender);
+        if (cameraPosition.x + CHUNK_SIZE < WORLD_SIZE)
+        {
+            chunkToRender = ChunkToRender{};
+            chunkToRender.chunk = &world->getChunk(cameraPosition.x + CHUNK_SIZE, cameraPosition.y + CHUNK_SIZE);
+            chunkToRender.position = {static_cast<int>(cameraPosition.x / CHUNK_SIZE) + 1, static_cast<int>(cameraPosition.y / CHUNK_SIZE) + 1};
+            chunksToRender.push_back(chunkToRender);
+        }
+    }
+    return chunksToRender;
+}
