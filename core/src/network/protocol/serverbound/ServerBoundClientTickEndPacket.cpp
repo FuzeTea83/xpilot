@@ -7,10 +7,9 @@ ServerBoundClientTickEndPacket::ServerBoundClientTickEndPacket() {}
 
 ServerBoundClientTickEndPacket::ServerBoundClientTickEndPacket(ByteBuffer &) {}
 
-ByteBuffer *ServerBoundClientTickEndPacket::write()
+void ServerBoundClientTickEndPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(0);
-    return buffer;
+    buffer.putRelative<char>(0);
 }
 
 void ServerBoundClientTickEndPacket::handle(const PacketListener &listener)

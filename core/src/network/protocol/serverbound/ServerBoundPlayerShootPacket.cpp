@@ -7,11 +7,7 @@ ServerBoundPlayerShootPacket::ServerBoundPlayerShootPacket() {}
 
 ServerBoundPlayerShootPacket::ServerBoundPlayerShootPacket(ByteBuffer &) {}
 
-ByteBuffer *ServerBoundPlayerShootPacket::write()
-{
-    const auto buffer = ByteBuffer::allocate(0);
-    return buffer;
-}
+void ServerBoundPlayerShootPacket::write(ByteBuffer &) const {}
 
 void ServerBoundPlayerShootPacket::handle(const PacketListener &listener) {
     const auto l = dynamic_cast<const ServerPacketListener *>(&listener);

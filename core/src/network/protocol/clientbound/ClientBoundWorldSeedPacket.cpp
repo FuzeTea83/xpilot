@@ -9,11 +9,9 @@ ClientBoundWorldSeedPacket::ClientBoundWorldSeedPacket(const long seed)
 ClientBoundWorldSeedPacket::ClientBoundWorldSeedPacket(ByteBuffer &buffer)
     : seed(*buffer.getRelative<long>()) {}
 
-ByteBuffer *ClientBoundWorldSeedPacket::write()
+void ClientBoundWorldSeedPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(long));
-    buffer->putRelative<long>(seed);
-    return buffer;
+    buffer.putRelative<long>(seed);
 }
 
 void ClientBoundWorldSeedPacket::handle(const PacketListener &listener)

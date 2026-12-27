@@ -9,11 +9,9 @@ ClientBoundPingPacket::ClientBoundPingPacket(const uint8_t id)
 ClientBoundPingPacket::ClientBoundPingPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<uint8_t>(buffer.remaining())) {}
 
-ByteBuffer *ClientBoundPingPacket::write()
+void ClientBoundPingPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(uint8_t));
-    buffer->putRelative<uint8_t>(id);
-    return buffer;
+    buffer.putRelative<uint8_t>(id);
 }
 
 void ClientBoundPingPacket::handle(const PacketListener &listener)

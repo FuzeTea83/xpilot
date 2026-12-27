@@ -9,11 +9,9 @@ ServerBoundDisconnectPacket::ServerBoundDisconnectPacket(const char *disconnectR
 ServerBoundDisconnectPacket::ServerBoundDisconnectPacket(ByteBuffer &buffer) : disconnectReason(
     buffer.getRelative<char>(buffer.remaining())) {}
 
-ByteBuffer *ServerBoundDisconnectPacket::write()
+void ServerBoundDisconnectPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(char) * (strlen(disconnectReason) + 1));
-    buffer->putRelative<char>(disconnectReason, strlen(disconnectReason) + 1);
-    return buffer;
+    buffer.putRelative<char>(disconnectReason, strlen(disconnectReason) + 1);
 }
 
 void ServerBoundDisconnectPacket::handle(const PacketListener &listener)

@@ -9,11 +9,9 @@ ServerBoundPongPacket::ServerBoundPongPacket(const uint8_t id)
 ServerBoundPongPacket::ServerBoundPongPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<uint8_t>(buffer.remaining())) {}
 
-ByteBuffer *ServerBoundPongPacket::write()
+void ServerBoundPongPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(uint8_t));
-    buffer->putRelative<uint8_t>(id);
-    return buffer;
+    buffer.putRelative<uint8_t>(id);
 }
 
 void ServerBoundPongPacket::handle(const PacketListener &listener)

@@ -9,11 +9,9 @@ ClientBoundRemoveEntityPacket::ClientBoundRemoveEntityPacket(const EntityId id)
 ClientBoundRemoveEntityPacket::ClientBoundRemoveEntityPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<EntityId>()) {}
 
-ByteBuffer *ClientBoundRemoveEntityPacket::write()
+void ClientBoundRemoveEntityPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(EntityId));
-    buffer->putRelative<EntityId>(id);
-    return buffer;
+    buffer.putRelative<EntityId>(id);
 }
 
 void ClientBoundRemoveEntityPacket::handle(const PacketListener &listener)

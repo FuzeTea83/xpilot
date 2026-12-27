@@ -36,6 +36,9 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         nlohmann_json::nlohmann_json
         ${CMAKE_DL_LIBS}
 )
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
+endif()
 
 add_library(xpilot::core ALIAS ${PROJECT_NAME})
 

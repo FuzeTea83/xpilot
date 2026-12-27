@@ -9,7 +9,7 @@ struct ServerBoundPlayerShootPacket : Packet
 
     explicit ServerBoundPlayerShootPacket(ByteBuffer &);
 
-    ByteBuffer *write() override;
+    void write(ByteBuffer &) const override;
 
     void handle(const PacketListener &listener) override;
 

@@ -10,7 +10,7 @@ struct Packet
 {
     virtual ~Packet() = default;
 
-    virtual ByteBuffer *write() = 0;
+    virtual void write(ByteBuffer &buffer) const = 0;
 
     virtual void handle(const PacketListener &listener) = 0;
 

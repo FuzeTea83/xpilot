@@ -1,7 +1,11 @@
 #ifndef XPILOT_CORE_CONNECTION_HPP
 #define XPILOT_CORE_CONNECTION_HPP
 
-#include <algorithm>
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <queue>
+#include <thread>
 
 #include "ByteBuffer.hpp"
 #include "Socket.hpp"
@@ -13,17 +17,28 @@ class Connection
     Socket &_socket;
     PacketListener &_listener;
     PacketFlow _flow;
-    ByteBuffer *_buffer;
+    ByteBuffer *_inBuffer;
+    ByteBuffer *_outBuffer;
+    std::thread _connectionThread;
+    std::atomic<bool> _running;
+    std::queue<Packet *> _packetQueue;
+    mutable std::mutex _mutex;
+    mutable std::condition_variable _cv;
 
-    static ByteBuffer *encode(Packet &packet);
+    void encodePacket(Packet &packet) const;
 
-    static Packet *decode(ByteBuffer *buffer);
+    Packet *decodePacket() const;
+
+    Packet *receive();
+
+    void receiveLoop();
 
 public:
     explicit Connection(Socket &socket, PacketListener &listener, PacketFlow flow,
-                        ByteBuffer *buffer = ByteBuffer::allocate(4096));
+                        ByteBuffer *inBuffer = ByteBuffer::allocate(4096),
+                        ByteBuffer *outBuffer = ByteBuffer::allocate(4096));
 
-    ~Connection() = default;
+    ~Connection();
 
     Connection(Connection &) = delete;
 
@@ -35,8 +50,11 @@ public:
 
     void send(Packet &packet) const;
 
-    void receive() const;
-};
+    bool hasPacket() const;
 
+    void handlePacket();
+
+    bool isDisconnected() const;
+};
 
 #endif //XPILOT_CORE_CONNECTION_HPP

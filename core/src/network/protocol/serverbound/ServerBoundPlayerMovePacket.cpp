@@ -13,13 +13,11 @@ ServerBoundPlayerMovePacket::ServerBoundPlayerMovePacket(ByteBuffer &buffer)
       y(*buffer.getRelative<double>()),
       rotation(*buffer.getRelative<double>()) {}
 
-ByteBuffer *ServerBoundPlayerMovePacket::write()
+void ServerBoundPlayerMovePacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(double) * 3);
-    buffer->putRelative<double>(x);
-    buffer->putRelative<double>(y);
-    buffer->putRelative<double>(rotation);
-    return buffer;
+    buffer.putRelative<double>(x);
+    buffer.putRelative<double>(y);
+    buffer.putRelative<double>(rotation);
 }
 
 void ServerBoundPlayerMovePacket::handle(const PacketListener &listener)

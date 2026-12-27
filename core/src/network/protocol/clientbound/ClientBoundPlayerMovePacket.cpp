@@ -15,14 +15,12 @@ ClientBoundPlayerMovePacket::ClientBoundPlayerMovePacket(ByteBuffer &buffer)
       y(*buffer.getRelative<double>()),
       rotation(*buffer.getRelative<double>()) {}
 
-ByteBuffer *ClientBoundPlayerMovePacket::write()
+void ClientBoundPlayerMovePacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(EntityId) + sizeof(double) * 3);
-    buffer->putRelative<EntityId>(id);
-    buffer->putRelative<double>(x);
-    buffer->putRelative<double>(y);
-    buffer->putRelative<double>(rotation);
-    return buffer;
+    buffer.putRelative<EntityId>(id);
+    buffer.putRelative<double>(x);
+    buffer.putRelative<double>(y);
+    buffer.putRelative<double>(rotation);
 }
 
 void ClientBoundPlayerMovePacket::handle(const PacketListener &listener)

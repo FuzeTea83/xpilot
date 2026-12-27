@@ -11,7 +11,7 @@ struct ServerBoundDisconnectPacket : Packet
 
     explicit ServerBoundDisconnectPacket(ByteBuffer &buffer);
 
-    ByteBuffer *write() override;
+    void write(ByteBuffer &buffer) const override;
 
     void handle(const PacketListener &listener) override;
 

@@ -16,14 +16,12 @@ ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(ByteBuffer &buffer)
       y(*buffer.getRelative<double>()),
       rotation(*buffer.getRelative<double>()) {}
 
-ByteBuffer *ClientBoundAddEntityPacket::write()
+void ClientBoundAddEntityPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(EntityId) + sizeof(double) * 3);
-    buffer->putRelative<EntityId>(id);
-    buffer->putRelative<double>(x);
-    buffer->putRelative<double>(y);
-    buffer->putRelative<double>(rotation);
-    return buffer;
+    buffer.putRelative<EntityId>(id);
+    buffer.putRelative<double>(x);
+    buffer.putRelative<double>(y);
+    buffer.putRelative<double>(rotation);
 }
 
 void ClientBoundAddEntityPacket::handle(const PacketListener &listener)

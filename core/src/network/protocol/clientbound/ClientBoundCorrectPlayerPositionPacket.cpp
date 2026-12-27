@@ -11,12 +11,10 @@ ClientBoundCorrectPlayerPositionPacket::ClientBoundCorrectPlayerPositionPacket(B
     : x(*buffer.getRelative<double>()),
       y(*buffer.getRelative<double>()) {}
 
-ByteBuffer *ClientBoundCorrectPlayerPositionPacket::write()
+void ClientBoundCorrectPlayerPositionPacket::write(ByteBuffer &buffer) const
 {
-    const auto buffer = ByteBuffer::allocate(sizeof(double) * 2);
-    buffer->putRelative(x);
-    buffer->putRelative(y);
-    return buffer;
+    buffer.putRelative(x);
+    buffer.putRelative(y);
 }
 
 void ClientBoundCorrectPlayerPositionPacket::handle(const PacketListener &listener)

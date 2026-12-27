@@ -9,7 +9,7 @@ struct ServerBoundClientTickEndPacket : Packet
 
     explicit ServerBoundClientTickEndPacket(ByteBuffer &);
 
-    ByteBuffer *write() override;
+    void write(ByteBuffer &) const override;
 
     void handle(const PacketListener &listener) override;
 
