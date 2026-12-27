@@ -25,6 +25,20 @@ bool EventHandler::OnEvent(void* data, SDL_Event* event)
             return true;
         }
 
+    case SDL_EVENT_WINDOW_RESIZED:
+        {
+            Window* window = Window::s_WindowMap[SDL_GetWindowFromID(event->window.windowID)];
+            if (window && window->GetEventCallback())
+            {
+                WindowResizedEvent e(event->window.data1, event->window.data2);
+                e.WindowID = event->window.windowID;
+                e.SDLEvent = event;
+                window->GetEventCallback()(e);
+                return false;
+            }
+            return true;
+        }
+
     case SDL_EVENT_MOUSE_MOTION:
         {
             Window* window = Window::s_WindowMap[SDL_GetWindowFromID(event->motion.windowID)];
@@ -86,7 +100,21 @@ bool EventHandler::OnEvent(void* data, SDL_Event* event)
             Window* window = Window::s_WindowMap[SDL_GetWindowFromID(event->key.windowID)];
             if (window && window->GetEventCallback())
             {
-                KeyPressedEvent e(event->key.scancode, event->key.key);
+                KeyPressedEvent e(event->key.scancode, event->key.key, event->key.mod);
+                e.WindowID = event->key.windowID;
+                e.SDLEvent = event;
+                window->GetEventCallback()(e);
+                return false;
+            }
+            return true;
+        }
+
+    case SDL_EVENT_KEY_UP:
+        {
+            Window* window = Window::s_WindowMap[SDL_GetWindowFromID(event->key.windowID)];
+            if (window && window->GetEventCallback())
+            {
+                KeyReleasedEvent e(event->key.scancode, event->key.key, event->key.mod);
                 e.WindowID = event->key.windowID;
                 e.SDLEvent = event;
                 window->GetEventCallback()(e);

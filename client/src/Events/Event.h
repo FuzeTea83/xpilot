@@ -8,7 +8,7 @@
 
 enum class EventType
 {
-    WindowClosed,
+    WindowClosed, WindowResized,
     MouseMoved, MouseScrolled, MouseButtonPressed, MouseButtonReleased,
     KeyPressed, KeyReleased
 };
