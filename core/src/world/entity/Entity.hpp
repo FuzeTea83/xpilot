@@ -3,6 +3,7 @@
 
 #include <cmath>
 
+#include "EntityType.hpp"
 #include "world/World.hpp"
 
 using EntityId = uint16_t;
@@ -26,6 +27,8 @@ public:
     virtual ~Entity() = default;
 
     EntityId getId() const { return _id; }
+
+    virtual EntityType getType() const = 0;
 
     double getX() const { return _x; }
 

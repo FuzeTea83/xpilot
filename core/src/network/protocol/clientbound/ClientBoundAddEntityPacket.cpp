@@ -3,15 +3,17 @@
 #include "ClientPacketListener.hpp"
 #include "network/protocol/PacketRegistry.h"
 
-ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(const EntityId id, const double x, const double y,
-                                                               const double rotation)
+ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(const EntityId id, const EntityType type, const double x,
+                                                       const double y, const double rotation)
     : id(id),
+      type(type),
       x(x),
       y(y),
       rotation(rotation) {}
 
 ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<EntityId>()),
+      type(*buffer.getRelative<EntityType>()),
       x(*buffer.getRelative<double>()),
       y(*buffer.getRelative<double>()),
       rotation(*buffer.getRelative<double>()) {}
@@ -19,6 +21,7 @@ ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(ByteBuffer &buffer)
 void ClientBoundAddEntityPacket::write(ByteBuffer &buffer) const
 {
     buffer.putRelative<EntityId>(id);
+    buffer.putRelative<EntityType>(type);
     buffer.putRelative<double>(x);
     buffer.putRelative<double>(y);
     buffer.putRelative<double>(rotation);

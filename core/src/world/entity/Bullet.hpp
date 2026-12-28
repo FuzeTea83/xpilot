@@ -12,6 +12,8 @@ struct Bullet : Entity
            const double y = 0.0, const double rotation = 0.0)
         : Entity(id, world, x, y, rotation), ownerId(ownerId) {}
 
+    EntityType getType() const override { return EntityType::Bullet; }
+
     double getSize() const override { return SIZE; }
 };
 

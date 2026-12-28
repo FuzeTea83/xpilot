@@ -2,7 +2,7 @@
 #define XPILOT_CORE_CLIENT_BOUND_REMOVE_ENTITY_PACKET_HPP
 
 #include "network/protocol/Packet.hpp"
-#include "world/object/Entity.hpp"
+#include "world/entity/Entity.hpp"
 
 struct ClientBoundRemoveEntityPacket : Packet
 {

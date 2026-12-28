@@ -13,6 +13,8 @@ public:
            const double rotation = 0.0)
         : Entity(id, world, x, y, rotation) {}
 
+    EntityType getType() const override { return EntityType::Player; }
+
     double getSize() const override { return SIZE; }
 };
 
