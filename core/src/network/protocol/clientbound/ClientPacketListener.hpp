@@ -3,6 +3,7 @@
 
 #include "ClientBoundAddEntityPacket.hpp"
 #include "ClientBoundCorrectPlayerPositionPacket.hpp"
+#include "ClientBoundDisconnectPacket.hpp"
 #include "ClientBoundPingPacket.hpp"
 #include "ClientBoundPlayerMovePacket.hpp"
 #include "ClientBoundRemoveEntityPacket.hpp"
@@ -14,6 +15,8 @@ struct ClientPacketListener : PacketListener
     virtual void handleAddEntityPacket(const ClientBoundAddEntityPacket &packet) const = 0;
 
     virtual void handleCorrectPlayerPositionPacket(const ClientBoundCorrectPlayerPositionPacket &packet) const = 0;
+
+    virtual void handleDisconnectPacket(const ClientBoundDisconnectPacket &packet) const = 0;
 
     virtual void handlePingPacket(const ClientBoundPingPacket &packet) const = 0;
 

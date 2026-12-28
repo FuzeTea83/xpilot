@@ -15,7 +15,7 @@
 #include "clientbound/ClientBoundWorldSeedPacket.hpp"
 #include "network/ByteBuffer.hpp"
 #include "serverbound/ServerBoundClientTickEndPacket.hpp"
-#include "serverbound/ServerBoundDisconnectPacket.hpp"
+#include "clientbound/ClientBoundDisconnectPacket.hpp"
 #include "serverbound/ServerBoundPlayerMovePacket.hpp"
 #include "serverbound/ServerBoundPlayerShootPacket.hpp"
 #include "serverbound/ServerBoundPongPacket.hpp"
@@ -59,13 +59,13 @@ public:
 
 inline const PacketId ClientBoundAddEntityPacketId = PacketRegistry::registerPacket<ClientBoundAddEntityPacket>();
 inline const PacketId ClientBoundCorrectPlayerPositionPacketId = PacketRegistry::registerPacket<ClientBoundCorrectPlayerPositionPacket>();
+inline const PacketId ClientBoundDisconnectPacketId = PacketRegistry::registerPacket<ClientBoundDisconnectPacket>();
 inline const PacketId ClientBoundPingPacketId = PacketRegistry::registerPacket<ClientBoundPingPacket>();
 inline const PacketId ClientBoundPlayerMovePacketId = PacketRegistry::registerPacket<ClientBoundPlayerMovePacket>();
 inline const PacketId ClientBoundRemoveGameObjectPacketId = PacketRegistry::registerPacket<ClientBoundRemoveEntityPacket>();
 inline const PacketId ClientBoundWorldSeedPacketId = PacketRegistry::registerPacket<ClientBoundWorldSeedPacket>();
 
 inline const PacketId ServerBoundClientTickEndPacketId = PacketRegistry::registerPacket<ServerBoundClientTickEndPacket>();
-inline const PacketId ServerBoundDisconnectPacketId = PacketRegistry::registerPacket<ServerBoundDisconnectPacket>();
 inline const PacketId ServerBoundPlayerMovePacketId = PacketRegistry::registerPacket<ServerBoundPlayerMovePacket>();
 inline const PacketId ServerBoundPlayerShootPacketId = PacketRegistry::registerPacket<ServerBoundPlayerShootPacket>();
 inline const PacketId ServerBoundPongPacketId = PacketRegistry::registerPacket<ServerBoundPongPacket>();

@@ -2,7 +2,7 @@
 #define XPILOT_CORE_SERVER_PACKET_LISTENER_HPP
 
 #include "ServerBoundClientTickEndPacket.hpp"
-#include "ServerBoundDisconnectPacket.hpp"
+#include "../clientbound/ClientBoundDisconnectPacket.hpp"
 #include "ServerBoundPlayerMovePacket.hpp"
 #include "ServerBoundPlayerShootPacket.hpp"
 #include "ServerBoundPongPacket.hpp"
@@ -11,8 +11,6 @@
 struct ServerPacketListener : PacketListener
 {
     virtual void handleClientTickEndPacket(const ServerBoundClientTickEndPacket &packet) const = 0;
-
-    virtual void handleDisconnectPacket(const ServerBoundDisconnectPacket &packet) const = 0;
 
     virtual void handlePlayerMovePacket(const ServerBoundPlayerMovePacket &packet) const = 0;
 
