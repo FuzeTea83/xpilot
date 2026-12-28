@@ -174,9 +174,9 @@ public:
     template<class T>
     uint16_t putRelative(const T *const values, const uint16_t n)
     {
-        const uint16_t write_size = n * sizeof(T);
+        const uint16_t writeSize = n * sizeof(T);
 
-        if (_position <= _limit - write_size)
+        if (_position <= _limit - writeSize)
         {
             for (uint16_t i = 0; i < n; i += 1, _position += sizeof(T))
             {
@@ -186,7 +186,7 @@ public:
             return 0;
         }
 
-        return _position + write_size - _limit;
+        return _position + writeSize - _limit;
     }
 
     template<typename T = uint8_t>
@@ -204,9 +204,9 @@ public:
     template<class T>
     uint16_t putAbsolute(const uint16_t position, const T *const values, const uint16_t n)
     {
-        const uint16_t write_size = n * sizeof(T);
+        const uint16_t writeSize = n * sizeof(T);
 
-        if (position < _limit - write_size)
+        if (position < _limit - writeSize)
         {
             for (uint16_t i = 0; i < n; i += 1)
             {
@@ -216,7 +216,7 @@ public:
             return 0;
         }
 
-        return _position + write_size - _limit;
+        return _position + writeSize - _limit;
     }
 };
 
