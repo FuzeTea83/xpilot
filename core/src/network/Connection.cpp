@@ -83,7 +83,7 @@ Connection::Connection(Socket &socket, PacketListener &listener, const PacketFlo
 {
     _inBuffer->flip();
     _running.store(true);
-    std::thread([this] { receiveLoop(); }).detach();
+    _connectionThread = std::thread([this] { receiveLoop(); });
 }
 
 Connection::~Connection()
@@ -92,6 +92,10 @@ Connection::~Connection()
     delete _outBuffer;
     _running.store(false);
     _cv.notify_all();
+    if (_connectionThread.joinable())
+    {
+        _connectionThread.join();
+    }
 }
 
 Connection::Connection(Connection &&other) noexcept
@@ -102,6 +106,7 @@ Connection::Connection(Connection &&other) noexcept
       _outBuffer(other._outBuffer)
 {
     _running.store(other._running.load());
+    _connectionThread = std::move(other._connectionThread);
 
     other._inBuffer = nullptr;
     other._outBuffer = nullptr;
@@ -116,6 +121,8 @@ Connection &Connection::operator=(Connection &&other) noexcept
         _flow = std::move(other._flow);
         _inBuffer = std::move(other._inBuffer);
         _outBuffer = std::move(other._outBuffer);
+        _running.store(other._running.load());
+        _connectionThread = std::move(other._connectionThread);
         other._inBuffer = nullptr;
         other._outBuffer = nullptr;
     }
