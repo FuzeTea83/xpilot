@@ -3,29 +3,33 @@
 class KeyPressedEvent : public Event
 {
 public:
-    KeyPressedEvent(uint32_t scancode, uint32_t keycode) : m_Scancode(scancode), m_Keycode(keycode) {}
+    KeyPressedEvent(SDL_Scancode scancode, SDL_Keycode keycode, SDL_Keymod mod) : m_Scancode(scancode), m_Keycode(keycode), m_Mod(mod) {}
 
-    uint32_t GetScancode() const { return m_Scancode; }
-    uint32_t GetKeycode() const { return m_Keycode; }
+    SDL_Scancode GetScancode() const { return m_Scancode; }
+    SDL_Keycode GetKeycode() const { return m_Keycode; }
+    SDL_Keymod GetMod() const { return m_Mod; }
 
     EVENT_CLASS_TYPE(KeyPressed)
 
 private:
-    uint32_t m_Scancode;
-    uint32_t m_Keycode;
+    SDL_Scancode m_Scancode;
+    SDL_Keycode m_Keycode;
+    SDL_Keymod m_Mod;
 };
 
 class KeyReleasedEvent : public Event
 {
 public:
-    KeyReleasedEvent(SDL_Scancode scancode, SDL_Keycode keycode) : m_Scancode(scancode), m_Keycode(keycode) {}
+    KeyReleasedEvent(SDL_Scancode scancode, SDL_Keycode keycode, SDL_Keymod mod) : m_Scancode(scancode), m_Keycode(keycode), m_Mod(mod) {}
 
     SDL_Scancode GetScancode() const { return m_Scancode; }
     SDL_Keycode GetKeycode() const { return m_Keycode; }
+    SDL_Keymod GetMod() const { return m_Mod; }
 
     EVENT_CLASS_TYPE(KeyReleased)
 
 private:
     SDL_Scancode m_Scancode;
     SDL_Keycode m_Keycode;
+    SDL_Keymod m_Mod;
 };
