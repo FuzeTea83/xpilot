@@ -11,9 +11,9 @@ void WorldRenderer::Render(std::shared_ptr<World> world, const glm::vec2& camera
 
     for (auto chunk : chunksToRender)
     {
-        for (const Obstacle& obstacle : *chunk.chunk)
+        for (const Obstacle& obstacle : chunk.chunk->obstacles)
         {
-            glm::vec2 obstaclePosition = {obstacle.x + chunk.position.x * CHUNK_SIZE, obstacle.y + chunk.position.y * CHUNK_SIZE};
+            glm::vec2 obstaclePosition = {obstacle.position.x + chunk.position.x * CHUNK_SIZE, obstacle.position.y + chunk.position.y * CHUNK_SIZE};
             //glm::vec2 obstaclePosition = {obstacle.x, obstacle.y};
             glm::vec2 obstacleRelativePosition = obstaclePosition - cameraPosition;
             glm::vec2 screenPos = {obstacleRelativePosition.x * screenObstacleSize + m_ScreenSize.x / 2, obstacleRelativePosition.y * screenObstacleSize + m_ScreenSize.y / 2};
