@@ -2,39 +2,26 @@
 #define XPILOT_CORE_CONNECTION_HPP
 
 #include <atomic>
-#include <condition_variable>
-#include <mutex>
-#include <queue>
+#include <functional>
 #include <thread>
 
 #include "ByteBuffer.hpp"
+#include "PacketProcessor.hpp"
 #include "Socket.hpp"
 #include "protocol/Packet.hpp"
-#include "protocol/PacketFlow.hpp"
 
 class Connection
 {
     Socket &_socket;
-    PacketListener &_listener;
-    PacketFlow _flow;
+    PacketProcessor &_packetProcessor;
+    PacketListener *_listener;
     ByteBuffer *_inBuffer;
     ByteBuffer *_outBuffer;
     std::thread _connectionThread;
     std::atomic<bool> _running;
-    std::queue<Packet *> _packetQueue;
-    mutable std::mutex _mutex;
-    mutable std::condition_variable _cv;
-
-    void encodePacket(Packet &packet) const;
-
-    Packet *decodePacket() const;
-
-    Packet *receive();
-
-    void receiveLoop();
 
 public:
-    explicit Connection(Socket &socket, PacketListener &listener, PacketFlow flow,
+    explicit Connection(Socket &socket, PacketProcessor &packetProcessor,
                         ByteBuffer *inBuffer = ByteBuffer::allocate(4096),
                         ByteBuffer *outBuffer = ByteBuffer::allocate(4096));
 
@@ -48,13 +35,24 @@ public:
 
     Connection &operator=(Connection &&other) noexcept;
 
-    void send(Packet &packet) const;
+    static Connection connectToServer(const std::string &host, uint16_t port, PacketProcessor &packetProcessor);
 
-    bool hasPacket() const;
+    void setPacketListener(PacketListener *listener);
 
-    void handlePacket();
+    void send(Packet &packet, const std::function<void()> &callback = nullptr) const;
+
+    void disconnect();
 
     bool isDisconnected() const;
+
+private:
+    void encodePacket(Packet &packet) const;
+
+    Packet *decodePacket() const;
+
+    Packet *receive();
+
+    void receiveLoop();
 };
 
 #endif //XPILOT_CORE_CONNECTION_HPP
