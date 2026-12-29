@@ -16,6 +16,7 @@
 #include "network/ByteBuffer.hpp"
 #include "serverbound/ServerBoundClientTickEndPacket.hpp"
 #include "clientbound/ClientBoundDisconnectPacket.hpp"
+#include "clientbound/ClientBoundLoginPacket.hpp"
 #include "serverbound/ServerBoundPlayerMovePacket.hpp"
 #include "serverbound/ServerBoundPlayerShootPacket.hpp"
 #include "serverbound/ServerBoundPongPacket.hpp"
@@ -60,6 +61,7 @@ public:
 inline const PacketId ClientBoundAddEntityPacketId = PacketRegistry::registerPacket<ClientBoundAddEntityPacket>();
 inline const PacketId ClientBoundCorrectPlayerPositionPacketId = PacketRegistry::registerPacket<ClientBoundCorrectPlayerPositionPacket>();
 inline const PacketId ClientBoundDisconnectPacketId = PacketRegistry::registerPacket<ClientBoundDisconnectPacket>();
+inline const PacketId ClientBoundLoginPacketId = PacketRegistry::registerPacket<ClientBoundLoginPacket>();
 inline const PacketId ClientBoundPingPacketId = PacketRegistry::registerPacket<ClientBoundPingPacket>();
 inline const PacketId ClientBoundPlayerMovePacketId = PacketRegistry::registerPacket<ClientBoundPlayerMovePacket>();
 inline const PacketId ClientBoundRemoveGameObjectPacketId = PacketRegistry::registerPacket<ClientBoundRemoveEntityPacket>();
