@@ -3,18 +3,16 @@
 
 #include "Entity.hpp"
 
-struct Bullet : Entity
+class Bullet : public Entity
 {
-    constexpr static double SIZE = 2.0;
+    constexpr static double RADIUS = 2.0;
+
+public:
     const EntityId ownerId;
 
-    Bullet(const EntityId id, const World &world, const EntityId ownerId, const double x = 0.0,
-           const double y = 0.0, const double rotation = 0.0)
-        : Entity(id, world, x, y, rotation), ownerId(ownerId) {}
-
-    EntityType getType() const override { return EntityType::Bullet; }
-
-    double getSize() const override { return SIZE; }
+    Bullet(const EntityId id, World &world, const EntityId ownerId, const glm::dvec2 position = glm::dvec2(),
+           const double rotation = 0.0)
+        : Entity(id, world, EntityType::Bullet, RADIUS, position, rotation), ownerId(ownerId) {}
 };
 
 #endif //XPILOT_CORE_BULLET_HPP

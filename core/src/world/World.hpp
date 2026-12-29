@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <glm/glm.hpp>
 
 #define CHUNK_SIZE 32
 #define WORLD_SIZE_IN_CHUNKS 128
@@ -11,30 +12,35 @@
 #define OBSTACLE_COUNT 5000000
 #define OBSTACLE_SIZE 1
 
+class Entity;
+
 struct Obstacle
+{
+    glm::u16vec2 position;
+};
+
+struct Chunk
 {
     uint16_t x;
     uint16_t y;
+    std::vector<Obstacle> obstacles;
+
+    bool operator<(const Chunk& o) const {
+        return x < o.x || (x == o.x && y < o.y);
+    }
 };
-
-using Chunk = std::vector<Obstacle>;
-
-class Entity;
 
 class World
 {
-    const long _seed;
-    Chunk *_chunks = nullptr;
+    long _seed;
+    bool _generated;
+    Chunk *_chunks;
     std::vector<Entity *> _entities;
-
-    void generateObstacles() const;
 
 public:
     explicit World(long seed);
 
-    ~World();
-
-    std::vector<Entity *> getEntities() const;
+    virtual ~World();
 
     World(const World &) = delete;
 
@@ -44,11 +50,28 @@ public:
 
     World &operator=(World &&other) noexcept;
 
+    void tick();
+
     long getSeed() const;
 
     const Chunk &getChunk(uint16_t x, uint16_t y) const;
 
     const Chunk &getChunk(double x, double y) const;
+
+    bool isGenerated() const { return _generated; }
+
+    void generate(long seed);
+
+    std::vector<Entity *> getEntities() const;
+
+    virtual void addEntity(Entity *entity);
+
+    virtual void removeEntity(Entity *entity);
+
+    glm::dvec2 getSpawnPosition() const;
+
+private:
+    void generateObstacles() const;
 };
 
 #endif //XPILOT_CORE_WORLD_HPP
