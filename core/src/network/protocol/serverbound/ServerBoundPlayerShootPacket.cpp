@@ -9,8 +9,8 @@ ServerBoundPlayerShootPacket::ServerBoundPlayerShootPacket(ByteBuffer &) {}
 
 void ServerBoundPlayerShootPacket::write(ByteBuffer &) const {}
 
-void ServerBoundPlayerShootPacket::handle(const PacketListener &listener) {
-    const auto l = dynamic_cast<const ServerPacketListener *>(&listener);
+void ServerBoundPlayerShootPacket::handle(PacketListener &listener) {
+    const auto l = dynamic_cast<ServerPacketListener *>(&listener);
     if (l != nullptr) { l->handlePlayerShootPacket(*this); }
 }
 

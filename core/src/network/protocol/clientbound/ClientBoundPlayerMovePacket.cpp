@@ -23,9 +23,9 @@ void ClientBoundPlayerMovePacket::write(ByteBuffer &buffer) const
     buffer.putRelative<double>(rotation);
 }
 
-void ClientBoundPlayerMovePacket::handle(const PacketListener &listener)
+void ClientBoundPlayerMovePacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ClientPacketListener *>(&listener);
+    const auto l = dynamic_cast<ClientPacketListener *>(&listener);
     if (l != nullptr) { l->handlePlayerMovePacket(*this); }
 }
 

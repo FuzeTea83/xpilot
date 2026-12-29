@@ -14,9 +14,9 @@ void ClientBoundPingPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<uint8_t>(id);
 }
 
-void ClientBoundPingPacket::handle(const PacketListener &listener)
+void ClientBoundPingPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ClientPacketListener *>(&listener);
+    const auto l = dynamic_cast<ClientPacketListener *>(&listener);
     if (l != nullptr) { l->handlePingPacket(*this); }
 }
 

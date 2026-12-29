@@ -20,9 +20,9 @@ void ServerBoundPlayerMovePacket::write(ByteBuffer &buffer) const
     buffer.putRelative<double>(rotation);
 }
 
-void ServerBoundPlayerMovePacket::handle(const PacketListener &listener)
+void ServerBoundPlayerMovePacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ServerPacketListener *>(&listener);
+    const auto l = dynamic_cast<ServerPacketListener *>(&listener);
     if (l != nullptr) { l->handlePlayerMovePacket(*this); }
 }
 

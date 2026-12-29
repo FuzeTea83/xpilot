@@ -14,7 +14,7 @@ struct ClientBoundRemoveEntityPacket : Packet
 
     void write(ByteBuffer &buffer) const override;
 
-    void handle(const PacketListener &listener) override;
+    void handle(PacketListener &listener) override;
 
     PacketId getPacketId() override;
 };

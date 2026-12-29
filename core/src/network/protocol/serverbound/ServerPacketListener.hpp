@@ -10,13 +10,15 @@
 
 struct ServerPacketListener : PacketListener
 {
-    virtual void handleClientTickEndPacket(const ServerBoundClientTickEndPacket &packet) const = 0;
+    virtual void handleClientTickEndPacket(const ServerBoundClientTickEndPacket &packet) = 0;
 
-    virtual void handlePlayerMovePacket(const ServerBoundPlayerMovePacket &packet) const = 0;
+    virtual void handlePlayerMovePacket(const ServerBoundPlayerMovePacket &packet) = 0;
 
-    virtual void handlePlayerShootPacket(const ServerBoundPlayerShootPacket &packet) const = 0;
+    virtual void handlePlayerShootPacket(const ServerBoundPlayerShootPacket &packet) = 0;
 
-    virtual void handlePongPacket(const ServerBoundPongPacket &packet) const = 0;
+    virtual void handlePongPacket(const ServerBoundPongPacket &packet) = 0;
+
+
 };
 
 #endif //XPILOT_CORE_SERVER_PACKET_LISTENER_HPP

@@ -27,9 +27,9 @@ void ClientBoundAddEntityPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<double>(rotation);
 }
 
-void ClientBoundAddEntityPacket::handle(const PacketListener &listener)
+void ClientBoundAddEntityPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ClientPacketListener *>(&listener);
+    const auto l = dynamic_cast<ClientPacketListener *>(&listener);
     if (l != nullptr) { l->handleAddEntityPacket(*this); }
 }
 

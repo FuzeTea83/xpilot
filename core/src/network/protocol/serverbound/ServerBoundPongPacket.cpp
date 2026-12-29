@@ -14,9 +14,9 @@ void ServerBoundPongPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<uint8_t>(id);
 }
 
-void ServerBoundPongPacket::handle(const PacketListener &listener)
+void ServerBoundPongPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ServerPacketListener *>(&listener);
+    const auto l = dynamic_cast<ServerPacketListener *>(&listener);
     if (l != nullptr) { l->handlePongPacket(*this); }
 }
 

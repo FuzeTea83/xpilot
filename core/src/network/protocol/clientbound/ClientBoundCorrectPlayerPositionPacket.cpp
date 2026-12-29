@@ -17,9 +17,9 @@ void ClientBoundCorrectPlayerPositionPacket::write(ByteBuffer &buffer) const
     buffer.putRelative(y);
 }
 
-void ClientBoundCorrectPlayerPositionPacket::handle(const PacketListener &listener)
+void ClientBoundCorrectPlayerPositionPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ClientPacketListener *>(&listener);
+    const auto l = dynamic_cast<ClientPacketListener *>(&listener);
     if (l != nullptr) { l->handleCorrectPlayerPositionPacket(*this); }
 }
 

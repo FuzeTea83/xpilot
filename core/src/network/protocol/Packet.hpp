@@ -12,7 +12,7 @@ struct Packet
 
     virtual void write(ByteBuffer &buffer) const = 0;
 
-    virtual void handle(const PacketListener &listener) = 0;
+    virtual void handle(PacketListener &listener) = 0;
 
     virtual PacketId getPacketId() = 0;
 };

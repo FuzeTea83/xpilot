@@ -12,9 +12,9 @@ void ServerBoundClientTickEndPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<char>(0);
 }
 
-void ServerBoundClientTickEndPacket::handle(const PacketListener &listener)
+void ServerBoundClientTickEndPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ServerPacketListener *>(&listener);
+    const auto l = dynamic_cast<ServerPacketListener *>(&listener);
     if (l != nullptr) { l->handleClientTickEndPacket(*this); }
 }
 

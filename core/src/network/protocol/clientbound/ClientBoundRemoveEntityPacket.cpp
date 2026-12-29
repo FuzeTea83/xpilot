@@ -14,9 +14,9 @@ void ClientBoundRemoveEntityPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<EntityId>(id);
 }
 
-void ClientBoundRemoveEntityPacket::handle(const PacketListener &listener)
+void ClientBoundRemoveEntityPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ClientPacketListener *>(&listener);
+    const auto l = dynamic_cast<ClientPacketListener *>(&listener);
     if (l != nullptr) { l->handleRemoveEntityPacket(*this); }
 }
 

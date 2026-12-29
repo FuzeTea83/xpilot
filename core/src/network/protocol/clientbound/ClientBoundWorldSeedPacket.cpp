@@ -14,9 +14,9 @@ void ClientBoundWorldSeedPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<long>(seed);
 }
 
-void ClientBoundWorldSeedPacket::handle(const PacketListener &listener)
+void ClientBoundWorldSeedPacket::handle(PacketListener &listener)
 {
-    const auto l = dynamic_cast<const ClientPacketListener *>(&listener);
+    const auto l = dynamic_cast<ClientPacketListener *>(&listener);
     if (l != nullptr) { l->handleWorldSeedPacket(*this); }
 }
 
