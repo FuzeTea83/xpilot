@@ -1,0 +1,56 @@
+#include "PlayerList.hpp"
+
+#include <algorithm>
+
+#include "network/ServerPacketListenerImpl.hpp"
+#include "network/protocol/clientbound/ClientBoundLoginPacket.hpp"
+#include "network/protocol/clientbound/ClientBoundRemoveEntityPacket.hpp"
+#include "world/ServerWorld.hpp"
+
+PlayerList::PlayerList(XPilotServer &server) : _server(server) {}
+
+void PlayerList::addPlayer(Connection &connection)
+{
+    ServerWorld &world = _server.getWorld();
+    const EntityId newPlayerId = world.getNextEntityId();
+    const glm::dvec2 spawnPosition = world.getSpawnPosition();
+    const auto player = new ServerPlayer(newPlayerId, world, spawnPosition);
+    const auto playerConnection = new ServerPacketListenerImpl(_server, connection, *player);
+    player->connection = playerConnection;
+    _players.push_back(player);
+
+    ClientBoundLoginPacket loginPacket(player->getId());
+    playerConnection->send(loginPacket);
+
+    world.addEntity(player);
+}
+
+void PlayerList::removePlayer(const ServerPlayer *player)
+{
+    const auto it = std::find(_players.begin(), _players.end(), player);
+    if (it != _players.end()) { _players.erase(it); }
+
+    ClientBoundRemoveEntityPacket removePacket(player->getId());
+    broadcastAll(removePacket);
+}
+
+const std::vector<ServerPlayer *> &PlayerList::getPlayers() const { return _players; }
+
+size_t PlayerList::getPlayerCount() const { return _players.size(); }
+
+ServerPlayer *PlayerList::getPlayerById(const EntityId id) const
+{
+    for (const auto player: _players) { if (player->getId() == id) { return player; } }
+    return nullptr;
+}
+
+void PlayerList::broadcastOtherThan(const ServerPlayer *excludedPlayer, Packet &packet) const
+{
+    for (const auto player: _players) { if (player != excludedPlayer) { player->connection->send(packet); } }
+}
+
+
+void PlayerList::broadcastAll(Packet &packet) const
+{
+    for (const auto player: _players) { player->connection->send(packet); }
+}
