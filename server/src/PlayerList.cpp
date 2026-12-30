@@ -17,6 +17,7 @@ void PlayerList::addPlayer(Connection &connection)
     const auto player = new ServerPlayer(newPlayerId, world, spawnPosition);
     const auto playerConnection = new ServerPacketListenerImpl(_server, connection, *player);
     player->connection = playerConnection;
+    connection.setPacketListener(playerConnection);
     _players.push_back(player);
 
     ClientBoundLoginPacket loginPacket(player->getId());
@@ -25,10 +26,11 @@ void PlayerList::addPlayer(Connection &connection)
     world.addEntity(player);
 }
 
-void PlayerList::removePlayer(const ServerPlayer *player)
+void PlayerList::removePlayer(ServerPlayer *player)
 {
     const auto it = std::find(_players.begin(), _players.end(), player);
     if (it != _players.end()) { _players.erase(it); }
+    _server.getWorld().removeEntity(player);
 
     ClientBoundRemoveEntityPacket removePacket(player->getId());
     broadcastAll(removePacket);

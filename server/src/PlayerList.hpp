@@ -19,7 +19,7 @@ public:
 
     void addPlayer(Connection &connection);
 
-    void removePlayer(const ServerPlayer *player);
+    void removePlayer(ServerPlayer *player);
 
     const std::vector<ServerPlayer *> &getPlayers() const;
 

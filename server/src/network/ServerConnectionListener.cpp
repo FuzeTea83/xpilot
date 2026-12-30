@@ -48,13 +48,24 @@ void ServerConnectionListener::tick()
     }
 }
 
-void ServerConnectionListener::stopTcpServer()
+void ServerConnectionListener::stopAccepting()
 {
     _running = false;
     _socket.shutdownAndClose();
     if (_listenerThread.joinable()) { _listenerThread.join(); }
+}
+
+void ServerConnectionListener::stopTcpServer()
+{
+    stopAccepting();
     for (const auto connection: _connections) { delete connection; }
     _connections.clear();
+    std::lock_guard lock(_connectionsMutex);
+    while (!_pendingConnections.empty())
+    {
+        delete _pendingConnections.front();
+        _pendingConnections.pop();
+    }
 }
 
 void ServerConnectionListener::acceptConnection()
@@ -70,15 +81,18 @@ void ServerConnectionListener::acceptConnection()
             continue;
         }
 
-        auto connection = new Connection(*clientSocket, _server.getPacketProcessor());
+        auto connection = new Connection(std::move(*clientSocket), _server.getPacketProcessor());
+        delete clientSocket;
         std::lock_guard lock(_connectionsMutex);
         _pendingConnections.push(connection);
     }
 }
 
-void ServerConnectionListener::addPendingConnections() {
+void ServerConnectionListener::addPendingConnections()
+{
     std::lock_guard lock(_connectionsMutex);
-    while (!_pendingConnections.empty()) {
+    while (!_pendingConnections.empty())
+    {
         Connection *connection = _pendingConnections.front();
         _connections.push_back(connection);
         _server.getPlayerList().addPlayer(*connection);

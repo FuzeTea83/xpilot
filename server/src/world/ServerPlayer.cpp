@@ -1,12 +1,25 @@
 #include "ServerPlayer.hpp"
 
+#include "PlayerList.hpp"
+#include "XPilotServer.hpp"
 #include "network/ServerPacketListenerImpl.hpp"
 #include "network/protocol/Packet.hpp"
 
 ServerPlayer::ServerPlayer(const EntityId id, ServerWorld &world, const glm::dvec2 position, const double rotation)
     : Player(id, world, position, rotation) {}
 
-void ServerPlayer::tick() { Player::tick(); }
+ServerPlayer::~ServerPlayer() { delete connection; }
+
+void ServerPlayer::tick()
+{
+    if (_connectionClosed.load())
+    {
+        getServerWorld().getServer().getPlayerList().removePlayer(this);
+        return;
+    }
+    if (connection != nullptr) { connection->tick(); }
+    Player::tick();
+}
 
 void ServerPlayer::send(Packet &packet, const std::function<void()> &callback) const
 {

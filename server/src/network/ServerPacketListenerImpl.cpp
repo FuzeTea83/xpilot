@@ -1,5 +1,6 @@
 #include "ServerPacketListenerImpl.hpp"
 
+#include <cmath>
 #include <iostream>
 
 #include "network/protocol/clientbound/ClientBoundDisconnectPacket.hpp"
@@ -9,14 +10,28 @@ ServerPacketListenerImpl::ServerPacketListenerImpl(XPilotServer &server, Connect
 
 ServerPacketListenerImpl::~ServerPacketListenerImpl() {}
 
+void ServerPacketListenerImpl::tick() const { _connection.tick(); }
+
+void ServerPacketListenerImpl::handleClientTickEndPacket(const ServerBoundClientTickEndPacket &packet)
+{
+    _receivedMovePacket = false;
+}
+
 void ServerPacketListenerImpl::handlePlayerMovePacket(const ServerBoundPlayerMovePacket &packet)
 {
-    if (!_clientTickEnded)
+    if (_receivedMovePacket)
     {
-        std::cerr << "Received PlayerMovePacket before ClientTickEndPacket" << std::endl;
+        std::cerr << "Invalid PlayerMovePacket" << std::endl;
         _connection.disconnect();
         return;
     }
+    if (!std::isfinite(packet.x) || !std::isfinite(packet.y) || !std::isfinite(packet.rotation))
+    {
+        std::cerr << "Invalid PlayerMovePacket" << std::endl;
+        _connection.disconnect();
+        return;
+    }
+    _receivedMovePacket = true;
     _player.position = glm::dvec2(packet.x, packet.y);
     _player.rotation = packet.rotation;
 }
@@ -40,5 +55,5 @@ void ServerPacketListenerImpl::disconnect(const std::string &reason) const
 
 void ServerPacketListenerImpl::onDisconnect(const std::string &reason)
 {
-    _server.getPlayerList().removePlayer(&_player);
+    _player.markConnectionClosed();
 }

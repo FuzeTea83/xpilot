@@ -5,21 +5,21 @@
 #include "network/protocol/serverbound/ServerPacketListener.hpp"
 #include "world/ServerPlayer.hpp"
 
-class ServerPacketListenerImpl : ServerPacketListener
+class ServerPacketListenerImpl : public ServerPacketListener
 {
     XPilotServer &_server;
     Connection &_connection;
     ServerPlayer &_player;
-    bool _clientTickEnded = false;
+    bool _receivedMovePacket = false;
 
 public:
     explicit ServerPacketListenerImpl(XPilotServer &server, Connection &connection, ServerPlayer &player);
 
     ~ServerPacketListenerImpl() override;
 
-    void tick() const { _player.tick(); }
+    void tick() const;
 
-    void handleClientTickEndPacket(const ServerBoundClientTickEndPacket &packet) override { _clientTickEnded = true; }
+    void handleClientTickEndPacket(const ServerBoundClientTickEndPacket &packet) override;
 
     void handlePlayerMovePacket(const ServerBoundPlayerMovePacket &packet) override;
 
