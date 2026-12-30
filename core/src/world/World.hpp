@@ -13,6 +13,7 @@
 #define OBSTACLE_SIZE 1
 
 class Entity;
+class XPilotEngine;
 
 struct Obstacle
 {
@@ -21,24 +22,25 @@ struct Obstacle
 
 struct Chunk
 {
-    uint16_t x;
-    uint16_t y;
+    glm::u16vec2 position;
     std::vector<Obstacle> obstacles;
 
-    bool operator<(const Chunk& o) const {
-        return x < o.x || (x == o.x && y < o.y);
+    bool operator<(const Chunk &o) const
+    {
+        return position.x < o.position.x || (position.x == o.position.x && position.y < o.position.y);
     }
 };
 
 class World
 {
+    XPilotEngine *_engine;
     long _seed;
     bool _generated;
     Chunk *_chunks;
     std::vector<Entity *> _entities;
 
 public:
-    explicit World(long seed);
+    explicit World(XPilotEngine &engine, long seed = 0);
 
     virtual ~World();
 
@@ -49,6 +51,8 @@ public:
     World(World &&other) noexcept;
 
     World &operator=(World &&other) noexcept;
+
+    virtual XPilotEngine &getEngine() const;
 
     void tick();
 
