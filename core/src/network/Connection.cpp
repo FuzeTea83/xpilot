@@ -73,6 +73,18 @@ Connection Connection::connectToServer(const std::string &host, const uint16_t p
 
 void Connection::setPacketListener(PacketListener *listener) { _listener = listener; }
 
+void Connection::send(Packet &packet, const bool flush) const
+{
+    if (isDisconnected())
+    {
+        std::cerr << "Connection::send(): connection is closed" << std::endl;
+        return;
+    }
+
+    encodePacket(packet);
+    if (flush) { this->flush(); }
+}
+
 void Connection::send(Packet &packet, const std::function<void()> &callback) const
 {
     if (isDisconnected())
@@ -82,19 +94,29 @@ void Connection::send(Packet &packet, const std::function<void()> &callback) con
     }
 
     encodePacket(packet);
-    _outBuffer->flip();
+    flush();
+    if (callback != nullptr) { callback(); }
+}
 
+void Connection::flush() const
+{
+    if (isDisconnected())
+    {
+        std::cerr << "Connection::flush(): connection is closed" << std::endl;
+        return;
+    }
+
+    _outBuffer->flip();
     const int result = _socket.send(_outBuffer);
 
     if (result == -1)
     {
-        std::cerr << "Connection::send(): failed to send packet" << std::endl;
+        std::cerr << "Connection::flush(): failed to flush buffer" << std::endl;
         const int error = _socket.lastError();
         std::cerr << "Error: " << strerror(error) << std::endl;
     }
 
     _outBuffer->clear();
-    if (callback != nullptr) { callback(); }
 }
 
 void Connection::disconnect()
@@ -108,6 +130,8 @@ void Connection::disconnect()
         std::cerr << "Error: " << strerror(error) << std::endl;
         _socket.close();
     }
+
+    _listener->onDisconnect("Connection closed");
 
     if (_connectionThread.joinable()) { _connectionThread.join(); }
 }
@@ -153,14 +177,14 @@ Packet *Connection::receive()
         std::cerr << "Connection::receive(): failed to receive packet" << std::endl;
         const int error = _socket.lastError();
         std::cerr << "Error: " << strerror(error) << std::endl;
-        _running.store(false);
+        disconnect();
         return nullptr;
     }
 
     if (result == 0)
     {
         std::cout << "Connection::receive(): connection closed by peer" << std::endl;
-        _running.store(false);
+        disconnect();
         return nullptr;
     }
 

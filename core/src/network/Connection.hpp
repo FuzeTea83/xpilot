@@ -39,7 +39,13 @@ public:
 
     void setPacketListener(PacketListener *listener);
 
-    void send(Packet &packet, const std::function<void()> &callback = nullptr) const;
+    void send(Packet &packet, bool flush = true) const;
+
+    void send(Packet &packet, const std::function<void()> &callback) const;
+
+    void flush() const;
+
+    void tick() const { flush(); }
 
     void disconnect();
 

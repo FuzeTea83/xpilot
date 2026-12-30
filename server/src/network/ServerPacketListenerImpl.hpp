@@ -27,9 +27,13 @@ public:
 
     void handlePongPacket(const ServerBoundPongPacket &packet) override;
 
-    void send(Packet &packet, const std::function<void()> &callback = nullptr) const;
+    void send(Packet &packet, bool flush = true) const;
+
+    void send(Packet &packet, const std::function<void()> &callback) const;
 
     void disconnect(const std::string &reason) const;
+
+    void onDisconnect(const std::string &reason) override;
 };
 
 #endif //XPILOT_SERVER_SERVER_PACKET_LISTENER_IMPL_HPP
