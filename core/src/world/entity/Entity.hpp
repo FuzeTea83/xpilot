@@ -23,35 +23,28 @@ public:
     glm::dvec2 velocity;
     double rotation;
 
-    Entity(const EntityId id, World &world, const EntityType type, const double radius,
-           const glm::dvec2 position = glm::dvec2(),
-           const double rotation = 0.0)
-        : _world(world), _id(id), _type(type), _radius(radius), _diameter(2.0 * radius), position(position),
-          rotation(rotation) {}
+    Entity(EntityId id, World &world, EntityType type, double radius, glm::dvec2 position = glm::dvec2(),
+           double rotation = 0.0);
 
     virtual ~Entity() = default;
 
-    EntityId getId() const { return _id; }
+    EntityId getId() const;
 
-    EntityType getType() const { return _type; }
+    EntityType getType() const;
 
-    double getRadius() const { return _radius; }
+    double getRadius() const;
 
-    double getDiameter() const { return _diameter; }
+    double getDiameter() const;
 
-    World &getWorld() const { return _world; }
+    World &getWorld() const;
 
-    virtual void tick()
-    {
-        fitRotationToBounds();
-        fitPositionToWorldBounds();
-        oldPosition = position;
-        resolveAllObstacleCollision();
-    }
+    virtual void tick();
 
-    void remove() { removed = true; }
+    double getRotationToRadians() const;
 
-    bool isRemoved() const { return removed; }
+    void remove();
+
+    bool isRemoved() const;
 
 private:
     void fitPositionToWorldBounds();

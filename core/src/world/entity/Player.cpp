@@ -2,11 +2,40 @@
 
 #include "Bullet.hpp"
 
+Player::Player(const EntityId id, World &world, const glm::dvec2 position, const double rotation)
+    : Entity(id, world, EntityType::Player, RADIUS, position, rotation) {}
+
+bool Player::isDead() const { return _dead; }
+
+void Player::kill() { _dead = true; }
+
+void Player::tick()
+{
+    Entity::tick();
+    resolveAllEntityCollision();
+}
+
+bool Player::canShoot() const
+{
+    return !_dead && (_lastShotTime == std::chrono::steady_clock::time_point{} ||
+                      std::chrono::steady_clock::now() - _lastShotTime >= SHOOT_COOLDOWN);
+}
+
+bool Player::tryShoot()
+{
+    if (!canShoot()) { return false; }
+    _lastShotTime = std::chrono::steady_clock::now();
+    shoot();
+    return true;
+}
+
+void Player::resetShootCooldown() { _lastShotTime = std::chrono::steady_clock::now(); }
+
 void Player::resolveAllEntityCollision()
 {
     const std::vector<Entity *> &entities = getWorld().getEntities();
 
-    for (auto it = entities.begin(); it != entities.end() && !dead; ++it)
+    for (auto it = entities.begin(); it != entities.end() && !_dead; ++it)
     {
         Entity *entity = *it;
         if (entity->getId() == getId()) { continue; }
@@ -22,7 +51,7 @@ void Player::resolveAllEntityCollision()
             case EntityType::Bullet:
             {
                 const auto bullet = dynamic_cast<const Bullet *>(entity);
-                if (bullet != nullptr && bullet->ownerId != getId() && isCollidingEntity(*bullet)) { dead = true; }
+                if (bullet != nullptr && bullet->ownerId != getId() && isCollidingEntity(*bullet)) { kill(); }
                 break;
             }
         }

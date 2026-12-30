@@ -3,9 +3,43 @@
 #include <set>
 #include <glm/ext/scalar_common.hpp>
 
+Entity::Entity(const EntityId id, World &world, const EntityType type, const double radius, const glm::dvec2 position,
+               const double rotation)
+    : _world(world), _id(id), _type(type), _radius(radius), _diameter(2.0 * radius), position(position),
+      rotation(rotation) {}
+
+EntityId Entity::getId() const { return _id; }
+
+EntityType Entity::getType() const { return _type; }
+
+double Entity::getRadius() const { return _radius; }
+
+double Entity::getDiameter() const { return _diameter; }
+
+World &Entity::getWorld() const { return _world; }
+
+void Entity::tick()
+{
+    fitRotationToBounds();
+    fitPositionToWorldBounds();
+    oldPosition = position;
+    resolveAllObstacleCollision();
+}
+
+double Entity::getRotationToRadians() const { return glm::radians(rotation); }
+
+void Entity::remove() { removed = true; }
+
+bool Entity::isRemoved() const { return removed; }
+
 void Entity::fitPositionToWorldBounds()
 {
-    position = glm::dvec2(std::fmod(position.x, WORLD_SIZE), std::fmod(position.y, WORLD_SIZE));
+    const auto wrap = [](const double value)
+    {
+        const double wrapped = std::fmod(value, WORLD_SIZE);
+        return wrapped < 0 ? wrapped + WORLD_SIZE : wrapped;
+    };
+    position = glm::dvec2(wrap(position.x), wrap(position.y));
 }
 
 void Entity::fitRotationToBounds() { rotation = std::fmod(rotation, 360.0); }
@@ -13,22 +47,19 @@ void Entity::fitRotationToBounds() { rotation = std::fmod(rotation, 360.0); }
 void Entity::resolveAllObstacleCollision()
 {
     std::set<std::pair<uint16_t, uint16_t> > chunkToCheck;
-    chunkToCheck.insert({
-        static_cast<uint16_t>(position.x - getRadius()) / CHUNK_SIZE,
-        static_cast<uint16_t>(position.y - getRadius()) / CHUNK_SIZE
-    });
-    chunkToCheck.insert({
-        static_cast<uint16_t>(position.x + getRadius()) / CHUNK_SIZE,
-        static_cast<uint16_t>(position.y - getRadius()) / CHUNK_SIZE
-    });
-    chunkToCheck.insert({
-        static_cast<uint16_t>(position.x - getRadius()) / CHUNK_SIZE,
-        static_cast<uint16_t>(position.y + getRadius()) / CHUNK_SIZE
-    });
-    chunkToCheck.insert({
-        static_cast<uint16_t>(position.x + getRadius()) / CHUNK_SIZE,
-        static_cast<uint16_t>(position.y + getRadius()) / CHUNK_SIZE
-    });
+    const auto chunkCoordinate = [](const double coordinate)
+    {
+        double wrapped = std::fmod(coordinate, WORLD_SIZE);
+        if (wrapped < 0) { wrapped += WORLD_SIZE; }
+        return static_cast<uint16_t>(wrapped / CHUNK_SIZE);
+    };
+    for (const double x: {position.x - getRadius(), position.x + getRadius()})
+    {
+        for (const double y: {position.y - getRadius(), position.y + getRadius()})
+        {
+            chunkToCheck.emplace(chunkCoordinate(x), chunkCoordinate(y));
+        }
+    }
 
     constexpr int iterations = 4;
 
