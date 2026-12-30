@@ -2,7 +2,6 @@
 #define XPILOT_CORE_SERVER_PACKET_LISTENER_HPP
 
 #include "ServerBoundClientTickEndPacket.hpp"
-#include "../clientbound/ClientBoundDisconnectPacket.hpp"
 #include "ServerBoundPlayerMovePacket.hpp"
 #include "ServerBoundPlayerShootPacket.hpp"
 #include "ServerBoundPongPacket.hpp"
