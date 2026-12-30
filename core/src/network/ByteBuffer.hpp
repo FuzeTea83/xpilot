@@ -1,7 +1,9 @@
 #ifndef XPILOT_CORE_BYTE_BUFFER_HPP
 #define XPILOT_CORE_BYTE_BUFFER_HPP
 
+#include <algorithm>
 #include <cstring>
+#include <stdexcept>
 #include <stdint.h>
 
 class ByteBuffer
@@ -11,22 +13,26 @@ class ByteBuffer
     uint16_t _limit;
     uint16_t _position;
     int32_t _mark;
+    bool _ownsBuffer;
 
-public:
-    ByteBuffer(uint8_t *const buff, const uint16_t capacity, const uint16_t offset = 0)
+    ByteBuffer(uint8_t *const buff, const uint16_t capacity, const uint16_t offset = 0,
+               const bool ownsBuffer = false)
         : _buffer(buff + offset),
           _capacity(capacity),
           _limit(capacity),
           _position(0),
-          _mark(-1) {}
-
+          _mark(-1),
+          _ownsBuffer(ownsBuffer) {}
 
     ByteBuffer(const ByteBuffer &copy, const uint16_t capacity, const uint16_t offset = 0)
-        : _buffer(copy._buffer + offset),
-          _capacity(copy._capacity < capacity ? copy._capacity : capacity),
+        : _buffer(copy._buffer + std::min<uint16_t>(offset, copy._capacity)),
+          _capacity(copy._limit <= offset
+                        ? 0
+                        : static_cast<uint16_t>(std::min<uint32_t>(copy._limit - offset, capacity))),
           _limit(_capacity),
-          _position(0), _mark(-1) {}
+          _position(0), _mark(-1), _ownsBuffer(false) {}
 
+public:
     ByteBuffer(const ByteBuffer &copy) = delete;
 
     ByteBuffer &operator=(const ByteBuffer &copy) = delete;
@@ -38,26 +44,39 @@ public:
         _limit = other._limit;
         _position = other._position;
         _mark = other._mark;
+        _ownsBuffer = other._ownsBuffer;
         other._buffer = nullptr;
+        other._ownsBuffer = false;
     }
 
     ByteBuffer &operator=(ByteBuffer &&other) noexcept
     {
         if (this != &other)
         {
-            delete[] _buffer;
+            if (_ownsBuffer) { delete[] _buffer; }
             _buffer = other._buffer;
             _capacity = other._capacity;
             _limit = other._limit;
             _position = other._position;
             _mark = other._mark;
+            _ownsBuffer = other._ownsBuffer;
             other._buffer = nullptr;
+            other._ownsBuffer = false;
         }
         return *this;
     }
 
+    ~ByteBuffer() { if (_ownsBuffer) { delete[] _buffer; } }
 
-    static ByteBuffer *allocate(const uint16_t capacity) { return new ByteBuffer(new uint8_t[capacity], capacity); }
+    static ByteBuffer *allocate(const uint16_t capacity)
+    {
+        return new ByteBuffer(new uint8_t[capacity], capacity, 0, true);
+    }
+
+    static ByteBuffer *wrap(uint8_t *const buffer, const uint16_t capacity, const uint16_t offset = 0)
+    {
+        return new ByteBuffer(buffer, capacity, offset, false);
+    }
 
     uint8_t *buffer(const uint16_t index = 0) const { return _buffer + index; }
 
@@ -83,7 +102,7 @@ public:
 
     void compact()
     {
-        std::memcpy(_buffer, &_buffer[_position], _limit - _position);
+        std::memmove(_buffer, &_buffer[_position], _limit - _position);
         _position = _limit - _position;
         _limit = _capacity;
         _mark = -1;
@@ -96,33 +115,34 @@ public:
     uint16_t limit() const { return _limit / sizeof(T); }
 
     template<typename T = uint8_t>
-    uint16_t limit(uint16_t newLimit)
+    uint16_t limit(const uint16_t newLimit)
     {
-        newLimit *= sizeof(T);
+        const uint32_t requested = static_cast<uint32_t>(newLimit) * sizeof(T);
 
-        if (newLimit <= _capacity)
+        if (requested <= _capacity)
         {
-            _limit = newLimit;
+            _limit = static_cast<uint16_t>(requested);
+            if (_position > _limit) { _position = _limit; }
             return 0;
         }
 
-        return newLimit - _capacity;
+        return static_cast<uint16_t>(std::min<uint32_t>(requested - _capacity, UINT16_MAX));
     }
 
     uint16_t position() const { return _position; }
 
     template<typename T = uint8_t>
-    uint16_t position(uint16_t newPosition)
+    uint16_t position(const uint16_t newPosition)
     {
-        newPosition *= sizeof(T);
+        const uint32_t requested = static_cast<uint32_t>(newPosition) * sizeof(T);
 
-        if (newPosition < _limit)
+        if (requested <= _limit)
         {
-            _position = newPosition;
+            _position = static_cast<uint16_t>(requested);
             return 0;
         }
 
-        return newPosition - _limit + 1;
+        return static_cast<uint16_t>(std::min<uint32_t>(requested - _limit, UINT16_MAX));
     }
 
     uint16_t mark() { return _mark = _position; }
@@ -138,30 +158,33 @@ public:
     template<typename T = uint8_t>
     const T *getRelative(const uint16_t n = 1)
     {
-        const uint16_t readSize = n * sizeof(T);
+        const uint32_t readSize = static_cast<uint32_t>(n) * sizeof(T);
 
-        if (_position <= _limit - readSize)
+        if (readSize <= _limit && _position <= _limit - readSize)
         {
             const T *const ptr = reinterpret_cast<T *>(_buffer + _position);
-            _position += readSize;
+            _position = static_cast<uint16_t>(_position + readSize);
 
             return ptr;
         }
 
-        return nullptr;
+        throw std::out_of_range("ByteBuffer read exceeds available data");
     }
 
 
     template<typename T = uint8_t>
     const T *getAbsolute(const uint16_t position, const uint16_t n = 1) const
     {
-        return position <= _limit - n * sizeof(T) ? reinterpret_cast<T *>(_buffer + position) : nullptr;
+        const uint32_t readSize = static_cast<uint32_t>(n) * sizeof(T);
+        return position <= _limit && readSize <= _limit - position
+                   ? reinterpret_cast<T *>(_buffer + position)
+                   : nullptr;
     }
 
     template<typename T = uint8_t>
     bool putRelative(const T value)
     {
-        if (_position <= _limit - sizeof(T))
+        if (sizeof(T) <= _limit && _position <= _limit - sizeof(T))
         {
             *reinterpret_cast<T *>(_buffer + _position) = value;
             _position += sizeof(T);
@@ -174,9 +197,9 @@ public:
     template<class T>
     uint16_t putRelative(const T *const values, const uint16_t n)
     {
-        const uint16_t writeSize = n * sizeof(T);
+        const uint32_t writeSize = static_cast<uint32_t>(n) * sizeof(T);
 
-        if (_position <= _limit - writeSize)
+        if (writeSize <= _limit && _position <= _limit - writeSize)
         {
             for (uint16_t i = 0; i < n; i += 1, _position += sizeof(T))
             {
@@ -186,13 +209,13 @@ public:
             return 0;
         }
 
-        return _position + writeSize - _limit;
+        return static_cast<uint16_t>(std::min<uint32_t>(_position + writeSize - _limit, UINT16_MAX));
     }
 
     template<typename T = uint8_t>
     bool putAbsolute(const uint16_t position, const T value)
     {
-        if (position <= _limit - sizeof(T))
+        if (sizeof(T) <= _limit && position <= _limit - sizeof(T))
         {
             *reinterpret_cast<T *>(_buffer + position) = value;
             return true;
@@ -204,9 +227,9 @@ public:
     template<class T>
     uint16_t putAbsolute(const uint16_t position, const T *const values, const uint16_t n)
     {
-        const uint16_t writeSize = n * sizeof(T);
+        const uint32_t writeSize = static_cast<uint32_t>(n) * sizeof(T);
 
-        if (position < _limit - writeSize)
+        if (writeSize <= _limit && position <= _limit - writeSize)
         {
             for (uint16_t i = 0; i < n; i += 1)
             {
@@ -216,7 +239,8 @@ public:
             return 0;
         }
 
-        return _position + writeSize - _limit;
+        const uint32_t requestedEnd = static_cast<uint32_t>(position) + writeSize;
+        return static_cast<uint16_t>(std::min<uint32_t>(requestedEnd - _limit, UINT16_MAX));
     }
 };
 

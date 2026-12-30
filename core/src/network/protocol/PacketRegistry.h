@@ -50,7 +50,7 @@ public:
         return id;
     }
 
-    static Packet *createPacket(const PacketId id, ByteBuffer buffer)
+    static Packet *createPacket(const PacketId id, ByteBuffer &buffer)
     {
         const auto it = packetFactories().find(id);
         if (it == packetFactories().end()) { return nullptr; }

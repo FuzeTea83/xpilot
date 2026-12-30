@@ -12,7 +12,7 @@
 
 class Connection
 {
-    Socket &_socket;
+    Socket _socket;
     PacketProcessor &_packetProcessor;
     PacketListener *_listener;
     ByteBuffer *_inBuffer;
@@ -21,7 +21,7 @@ class Connection
     std::atomic<bool> _running;
 
 public:
-    explicit Connection(Socket &socket, PacketProcessor &packetProcessor,
+    explicit Connection(Socket &&socket, PacketProcessor &packetProcessor,
                         ByteBuffer *inBuffer = ByteBuffer::allocate(4096),
                         ByteBuffer *outBuffer = ByteBuffer::allocate(4096));
 
@@ -31,9 +31,9 @@ public:
 
     Connection &operator=(Connection &) = delete;
 
-    Connection(Connection &&other) noexcept;
+    Connection(Connection &&) = delete;
 
-    Connection &operator=(Connection &&other) noexcept;
+    Connection &operator=(Connection &&) = delete;
 
     static Connection connectToServer(const std::string &host, uint16_t port, PacketProcessor &packetProcessor);
 
@@ -54,7 +54,7 @@ public:
 private:
     void encodePacket(Packet &packet) const;
 
-    Packet *decodePacket() const;
+    Packet *decodePacket();
 
     Packet *receive();
 

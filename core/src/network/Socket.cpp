@@ -73,9 +73,14 @@ Socket *Socket::accept(sockaddr_in *peerAddr) const
 {
     if (!isValid()) { return nullptr; }
 
-    socklen_t len = sizeof(peerAddr);
-    const sock_t s = ::accept(_s, reinterpret_cast<sockaddr *>(peerAddr != nullptr ? peerAddr : nullptr),
-                              peerAddr != nullptr ? &len : nullptr);
+    sock_t s;
+    if (peerAddr != nullptr)
+    {
+        socklen_t len = sizeof(*peerAddr);
+        s = ::accept(_s, reinterpret_cast<sockaddr *>(peerAddr), &len);
+    }
+    else { s = ::accept(_s, nullptr, nullptr); }
+
     if (s == invalidSocket) { return nullptr; }
     return new Socket(s);
 }
@@ -108,9 +113,8 @@ ssize_t Socket::send(const ByteBuffer *buffer) const
     ssize_t sent = 0;
     while (sent < remaining)
     {
-        std::cout << "Sending " << remaining << " bytes from position " << position << std::endl;
         const char *arr = buffer->getAbsolute<char>(position + sent);
-        std::cout.write(arr, remaining - sent) << std::endl;
+        if (arr == nullptr) { return -1; }
         const ssize_t n = ::send(_s, arr, remaining - sent, 0);
         if (n <= 0) { return n; }
         sent += n;
@@ -144,8 +148,7 @@ int Socket::close()
 
 int Socket::shutdownAndClose(const int how)
 {
-    const int result = shutdown(how);
-    if (result < 0) { return result; }
+    shutdown(how);
     return close();
 }
 

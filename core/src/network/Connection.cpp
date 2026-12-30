@@ -1,77 +1,53 @@
 #include "Connection.hpp"
 
 #include <iostream>
+#include <stdexcept>
+#include <utility>
 
 #include "protocol/PacketRegistry.h"
 
-Connection::Connection(Socket &socket, PacketProcessor &packetProcessor, ByteBuffer *inBuffer,
+Connection::Connection(Socket &&socket, PacketProcessor &packetProcessor, ByteBuffer *inBuffer,
                        ByteBuffer *outBuffer)
-    : _socket(socket),
+    : _socket(std::move(socket)),
       _packetProcessor(packetProcessor),
+      _listener(nullptr),
       _inBuffer(inBuffer),
-      _outBuffer(outBuffer)
-{
-    _inBuffer->flip();
-    _running.store(true);
-    _connectionThread = std::thread([this] { receiveLoop(); });
-}
+      _outBuffer(outBuffer),
+      _running(false) {}
 
 Connection::~Connection()
 {
+    disconnect();
+    if (_connectionThread.joinable() && _connectionThread.get_id() != std::this_thread::get_id())
+    {
+        _connectionThread.join();
+    }
     delete _inBuffer;
     delete _outBuffer;
-    _running.store(false);
-    if (_connectionThread.joinable()) { _connectionThread.join(); }
-}
-
-Connection::Connection(Connection &&other) noexcept
-    : _socket(other._socket),
-      _packetProcessor(other._packetProcessor), _listener(other._listener),
-      _inBuffer(other._inBuffer),
-      _outBuffer(other._outBuffer)
-{
-    _running.store(other._running.load());
-    _connectionThread = std::move(other._connectionThread);
-
-    other._listener = nullptr;
-    other._inBuffer = nullptr;
-    other._outBuffer = nullptr;
-}
-
-Connection &Connection::operator=(Connection &&other) noexcept
-{
-    if (this != &other)
-    {
-        _socket = std::move(other._socket);
-        _packetProcessor = std::move(other._packetProcessor);
-        _listener = std::move(other._listener);
-        _inBuffer = std::move(other._inBuffer);
-        _outBuffer = std::move(other._outBuffer);
-        _running.store(other._running.load());
-        _connectionThread = std::move(other._connectionThread);
-
-        other._listener = nullptr;
-        other._inBuffer = nullptr;
-        other._outBuffer = nullptr;
-    }
-    return *this;
 }
 
 Connection Connection::connectToServer(const std::string &host, const uint16_t port, PacketProcessor &packetProcessor)
 {
     Socket socket;
-    Connection connection(socket, packetProcessor);
-    if (!socket.connect(host.c_str(), port))
+    if (socket.connect(host.c_str(), port) == -1)
     {
         std::cerr << "Connection::connectToServer(): failed to connect to server" << std::endl;
         const int error = socket.lastError();
         std::cerr << "Error: " << strerror(error) << std::endl;
         throw std::runtime_error("Failed to connect to server");
     }
-    return Connection(socket, packetProcessor);
+    return Connection(std::move(socket), packetProcessor);
 }
 
-void Connection::setPacketListener(PacketListener *listener) { _listener = listener; }
+void Connection::setPacketListener(PacketListener *listener)
+{
+    if (listener == nullptr) { throw std::invalid_argument("Packet listener cannot be null"); }
+    if (_listener != nullptr) { throw std::logic_error("Packet listener is already set"); }
+    _listener = listener;
+    _inBuffer->flip();
+    _running.store(true);
+    _connectionThread = std::thread([this] { receiveLoop(); });
+}
 
 void Connection::send(Packet &packet, const bool flush) const
 {
@@ -131,28 +107,38 @@ void Connection::disconnect()
         _socket.close();
     }
 
-    _listener->onDisconnect("Connection closed");
+    if (_listener != nullptr) { _listener->onDisconnect("Connection closed"); }
 
-    if (_connectionThread.joinable()) { _connectionThread.join(); }
+    if (_connectionThread.joinable() && _connectionThread.get_id() != std::this_thread::get_id())
+    {
+        _connectionThread.join();
+    }
 }
 
 bool Connection::isDisconnected() const { return !_running.load(); }
 
 void Connection::encodePacket(Packet &packet) const
 {
-    ByteBuffer packetBuffer(*_outBuffer, _outBuffer->capacity(),
-                            sizeof(uint32_t) + sizeof(uint8_t) + _outBuffer->position());
-    packet.write(packetBuffer);
-    _outBuffer->putRelative<uint32_t>(packetBuffer.position() + sizeof(uint8_t));
+    ByteBuffer *packetBuffer = ByteBuffer::wrap(_outBuffer->buffer(), _outBuffer->capacity(),
+                                                sizeof(uint32_t) + sizeof(uint8_t) + _outBuffer->position());
+    packet.write(*packetBuffer);
+    _outBuffer->putRelative<uint32_t>(packetBuffer->position() + sizeof(uint8_t));
     _outBuffer->putRelative<uint8_t>(packet.getPacketId());
-    _outBuffer->position(_outBuffer->position() + packetBuffer.position());
+    _outBuffer->position(_outBuffer->position() + packetBuffer->position());
+    delete packetBuffer;
 }
 
-Packet *Connection::decodePacket() const
+Packet *Connection::decodePacket()
 {
     if (_inBuffer->limit() < sizeof(uint32_t) + sizeof(uint8_t)) { return nullptr; }
 
     const uint32_t packetSize = *_inBuffer->getRelative<uint32_t>();
+    if (packetSize < sizeof(uint8_t) || packetSize > _inBuffer->capacity() - sizeof(uint32_t))
+    {
+        std::cerr << "Connection::decodePacket(): invalid packet size" << std::endl;
+        disconnect();
+        return nullptr;
+    }
     if (packetSize > _inBuffer->remaining())
     {
         _inBuffer->position(_inBuffer->position() - sizeof(uint32_t));
@@ -160,9 +146,19 @@ Packet *Connection::decodePacket() const
     }
 
     const uint8_t packetId = *_inBuffer->getRelative<uint8_t>();
-    Packet *packet = PacketRegistry::createPacket(
-        packetId, ByteBuffer(*_inBuffer, _inBuffer->remaining(), _inBuffer->position()));
-
+    Packet *packet;
+    try
+    {
+        ByteBuffer *packetBuffer = ByteBuffer::wrap(_inBuffer->buffer(), _inBuffer->capacity(),
+                                                    _inBuffer->position() - sizeof(uint8_t));
+        packet = PacketRegistry::createPacket(packetId, *packetBuffer);
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << "Connection::decodePacket(): malformed packet: " << e.what() << std::endl;
+        disconnect();
+        return nullptr;
+    }
     _inBuffer->position(_inBuffer->position() + packetSize - sizeof(uint8_t));
     return packet;
 }
@@ -198,6 +194,11 @@ void Connection::receiveLoop()
     {
         Packet *packet = receive();
         if (packet == nullptr) { continue; }
-        _packetProcessor.scheduleIfPossible(*_listener, packet);
+        try { _packetProcessor.scheduleIfPossible(*_listener, packet); }
+        catch (const std::runtime_error &)
+        {
+            disconnect();
+            break;
+        }
     }
 }
