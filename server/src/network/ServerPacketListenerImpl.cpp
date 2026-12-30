@@ -36,7 +36,10 @@ void ServerPacketListenerImpl::handlePlayerMovePacket(const ServerBoundPlayerMov
     _player.rotation = packet.rotation;
 }
 
-void ServerPacketListenerImpl::handlePlayerShootPacket(const ServerBoundPlayerShootPacket &packet) {}
+void ServerPacketListenerImpl::handlePlayerShootPacket(const ServerBoundPlayerShootPacket &packet)
+{
+    _player.tryShoot();
+}
 
 void ServerPacketListenerImpl::handlePongPacket(const ServerBoundPongPacket &packet) {}
 

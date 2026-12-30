@@ -31,7 +31,7 @@ public:
 
     ServerWorld &getServerWorld() const { return dynamic_cast<ServerWorld &>(getWorld()); }
 
-    void shoot() const;
+    void shoot() override;
 };
 
 #endif //XPILOT_SERVER_SERVER_PLAYER_HPP

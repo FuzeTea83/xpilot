@@ -31,9 +31,10 @@ void ServerPlayer::disconnect(const std::string &reason) const
     if (connection != nullptr) { connection->disconnect(reason); }
 }
 
-void ServerPlayer::shoot() const
+void ServerPlayer::shoot()
 {
     ServerWorld &world = getServerWorld();
     const auto bullet = new Bullet(world.getNextEntityId(), world, getId(), position, rotation);
     world.addEntity(bullet);
+    resetShootCooldown();
 }
