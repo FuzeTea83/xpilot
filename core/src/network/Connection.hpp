@@ -47,7 +47,7 @@ public:
 
     void tick() const;
 
-    void disconnect();
+    void disconnect(const char *reason = nullptr);
 
     bool isDisconnected() const;
 

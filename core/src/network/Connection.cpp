@@ -97,7 +97,7 @@ void Connection::flush() const
 
 void Connection::tick() const { flush(); }
 
-void Connection::disconnect()
+void Connection::disconnect(const char *reason)
 {
     if (isDisconnected()) { return; }
     _running.store(false);
@@ -109,7 +109,7 @@ void Connection::disconnect()
         _socket.close();
     }
 
-    if (_listener != nullptr) { _listener->onDisconnect("Connection closed"); }
+    if (_listener != nullptr) { _listener->onDisconnect(reason == nullptr ? "Connection closed" : reason); }
 
     if (_connectionThread.joinable() && _connectionThread.get_id() != std::this_thread::get_id())
     {
@@ -138,7 +138,7 @@ Packet *Connection::decodePacket()
     if (packetSize < sizeof(uint8_t) || packetSize > _inBuffer->capacity() - sizeof(uint32_t))
     {
         std::cerr << "Connection::decodePacket(): invalid packet size" << std::endl;
-        disconnect();
+        disconnect("Invalid packet size");
         return nullptr;
     }
     if (packetSize > _inBuffer->remaining())
@@ -158,7 +158,7 @@ Packet *Connection::decodePacket()
     catch (const std::exception &e)
     {
         std::cerr << "Connection::decodePacket(): malformed packet: " << e.what() << std::endl;
-        disconnect();
+        disconnect("Malformed packet");
         return nullptr;
     }
     _inBuffer->position(_inBuffer->position() + packetSize - sizeof(uint8_t));
@@ -175,14 +175,14 @@ Packet *Connection::receive()
         std::cerr << "Connection::receive(): failed to receive packet" << std::endl;
         const int error = _socket.lastError();
         std::cerr << "Error: " << strerror(error) << std::endl;
-        disconnect();
+        disconnect("Failed to receive packet");
         return nullptr;
     }
 
     if (result == 0)
     {
         std::cout << "Connection::receive(): connection closed by peer" << std::endl;
-        disconnect();
+        disconnect("Connection closed by peer");
         return nullptr;
     }
 
@@ -199,7 +199,7 @@ void Connection::receiveLoop()
         try { _packetProcessor.scheduleIfPossible(*_listener, packet); }
         catch (const std::runtime_error &)
         {
-            disconnect();
+            disconnect("Failed to process packet");
             break;
         }
     }

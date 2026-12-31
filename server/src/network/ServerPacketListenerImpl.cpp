@@ -22,13 +22,13 @@ void ServerPacketListenerImpl::handlePlayerMovePacket(const ServerBoundPlayerMov
     if (_receivedMovePacket)
     {
         std::cerr << "Invalid PlayerMovePacket" << std::endl;
-        _connection.disconnect();
+        _connection.disconnect(TODO);
         return;
     }
     if (!std::isfinite(packet.x) || !std::isfinite(packet.y) || !std::isfinite(packet.rotation))
     {
         std::cerr << "Invalid PlayerMovePacket" << std::endl;
-        _connection.disconnect();
+        _connection.disconnect(TODO);
         return;
     }
     _receivedMovePacket = true;
@@ -53,7 +53,7 @@ void ServerPacketListenerImpl::send(Packet &packet, const std::function<void()> 
 void ServerPacketListenerImpl::disconnect(const std::string &reason) const
 {
     ClientBoundDisconnectPacket p(reason.c_str());
-    _connection.send(p, [&] { _connection.disconnect(); });
+    _connection.send(p, [&] { _connection.disconnect(TODO); });
 }
 
 void ServerPacketListenerImpl::onDisconnect(const std::string &reason)
