@@ -4,11 +4,11 @@
 #include "network/protocol/clientbound/ClientBoundAddEntityPacket.hpp"
 
 ServerWorld::ServerWorld(XPilotServer &server, const long seed)
-    : World(server, seed) {}
+    : World(seed), _server(server) {}
 
 EntityId ServerWorld::getNextEntityId() { return _nextEntityId.fetch_add(1, std::memory_order_relaxed); }
 
-XPilotServer &ServerWorld::getServer() const { return dynamic_cast<XPilotServer &>(getEngine()); }
+XPilotServer &ServerWorld::getServer() const { return _server; }
 
 void ServerWorld::addEntity(Entity *entity)
 {

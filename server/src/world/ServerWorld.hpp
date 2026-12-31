@@ -9,6 +9,7 @@ class XPilotServer;
 
 class ServerWorld : public World
 {
+    XPilotServer &_server;
     std::atomic<EntityId> _nextEntityId{0};
 
 public:

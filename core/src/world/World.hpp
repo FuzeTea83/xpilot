@@ -9,19 +9,16 @@
 #include "entity/Entity.hpp"
 
 class Entity;
-class XPilotEngine;
-
 
 class World
 {
-    XPilotEngine *_engine;
     long _seed;
     bool _generated;
     Chunk *_chunks;
     std::vector<Entity *> _entities;
 
 public:
-    explicit World(XPilotEngine &engine, long seed = 0);
+    explicit World(long seed = 0);
 
     virtual ~World();
 
@@ -32,8 +29,6 @@ public:
     World(World &&other) noexcept;
 
     World &operator=(World &&other) noexcept;
-
-    XPilotEngine &getEngine() const;
 
     void tick();
 
