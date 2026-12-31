@@ -4,19 +4,22 @@
 #include "network/protocol/PacketRegistry.h"
 
 ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(const EntityId id, const EntityType type, const double x,
-                                                       const double y, const double rotation)
+                                                       const double y, const double rotation,
+                                                       const std::optional<EntityId> ownerId)
     : id(id),
       type(type),
       x(x),
       y(y),
-      rotation(rotation) {}
+      rotation(rotation),
+      ownerId(ownerId) {}
 
 ClientBoundAddEntityPacket::ClientBoundAddEntityPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<EntityId>()),
       type(*buffer.getRelative<EntityType>()),
       x(*buffer.getRelative<double>()),
       y(*buffer.getRelative<double>()),
-      rotation(*buffer.getRelative<double>()) {}
+      rotation(*buffer.getRelative<double>()),
+      ownerId(buffer.hasRemaining<EntityId>() ? std::optional(*buffer.getRelative<EntityId>()) : std::nullopt) {}
 
 void ClientBoundAddEntityPacket::write(ByteBuffer &buffer) const
 {
@@ -25,6 +28,7 @@ void ClientBoundAddEntityPacket::write(ByteBuffer &buffer) const
     buffer.putRelative<double>(x);
     buffer.putRelative<double>(y);
     buffer.putRelative<double>(rotation);
+    if (ownerId.has_value()) { buffer.putRelative<EntityId>(ownerId.value()); }
 }
 
 void ClientBoundAddEntityPacket::handle(PacketListener &listener)
