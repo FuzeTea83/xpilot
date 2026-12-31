@@ -45,7 +45,7 @@ public:
 
     void flush() const;
 
-    void tick() const { flush(); }
+    void tick() const;
 
     void disconnect();
 

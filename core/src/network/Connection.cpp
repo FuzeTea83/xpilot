@@ -95,6 +95,8 @@ void Connection::flush() const
     _outBuffer->clear();
 }
 
+void Connection::tick() const { flush(); }
+
 void Connection::disconnect()
 {
     if (isDisconnected()) { return; }
