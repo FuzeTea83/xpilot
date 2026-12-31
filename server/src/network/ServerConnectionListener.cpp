@@ -70,9 +70,16 @@ void ServerConnectionListener::stopTcpServer()
 
 void ServerConnectionListener::acceptConnection()
 {
-    while (_running)
+    while (_running.load())
     {
         Socket *clientSocket = _socket.accept();
+
+        if (!_running.load())
+        {
+            delete clientSocket;
+            break;
+        }
+
         if (clientSocket == nullptr)
         {
             std::cerr << "Failed to accept connection" << std::endl;

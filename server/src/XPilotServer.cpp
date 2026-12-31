@@ -39,9 +39,9 @@ void XPilotServer::initServer()
 {
     std::cout << "Starting XPilotServer..." << std::endl;
 
+    _running.store(true);
     _connectionListener = std::make_unique<ServerConnectionListener>(*this);
     _playerList = std::make_unique<PlayerList>(*this);
-
 
     _packetProcessor = std::make_unique<PacketProcessor>();
     _world = std::make_unique<ServerWorld>(*this, _seed);
