@@ -23,7 +23,7 @@ public:
 
     bool canShoot() const;
 
-    virtual void shoot() = 0;
+    virtual void shoot();;
 
     bool tryShoot();
 

@@ -21,6 +21,8 @@ bool Player::canShoot() const
                       std::chrono::steady_clock::now() - _lastShotTime >= SHOOT_COOLDOWN);
 }
 
+void Player::shoot() {}
+
 bool Player::tryShoot()
 {
     if (!canShoot()) { return false; }
