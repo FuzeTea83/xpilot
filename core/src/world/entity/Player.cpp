@@ -1,6 +1,7 @@
 #include "Player.hpp"
 
 #include "Bullet.hpp"
+#include "world/World.hpp"
 
 Player::Player(const EntityId id, World &world, const glm::dvec2 position, const double rotation)
     : Entity(id, world, EntityType::Player, RADIUS, position, rotation) {}

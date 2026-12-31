@@ -3,6 +3,8 @@
 #include <set>
 #include <glm/ext/scalar_common.hpp>
 
+#include "XPilotEngine.hpp"
+
 Entity::Entity(const EntityId id, World &world, const EntityType type, const double radius, const glm::dvec2 position,
                const double rotation)
     : _world(world), _id(id), _type(type), _radius(radius), _diameter(2.0 * radius), position(position),

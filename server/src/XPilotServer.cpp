@@ -28,6 +28,8 @@ void XPilotServer::stop()
     if (_connectionListener) { _connectionListener->stopAccepting(); }
 }
 
+ServerWorld & XPilotServer::getWorld() const { return dynamic_cast<ServerWorld &>(XPilotEngine::getWorld()); }
+
 void XPilotServer::tick() const
 {
     _connectionListener->tick();

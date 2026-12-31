@@ -14,12 +14,14 @@ void ServerPlayer::tick()
 {
     if (_connectionClosed.load())
     {
-        getServerWorld().getServer().getPlayerList().removePlayer(this);
+        getWorld().getServer().getPlayerList().removePlayer(this);
         return;
     }
     if (connection != nullptr) { connection->tick(); }
     Player::tick();
 }
+
+void ServerPlayer::markConnectionClosed() { _connectionClosed.store(true); }
 
 void ServerPlayer::send(Packet &packet, const std::function<void()> &callback) const
 {
@@ -31,9 +33,11 @@ void ServerPlayer::disconnect(const std::string &reason) const
     if (connection != nullptr) { connection->disconnect(reason); }
 }
 
+ServerWorld & ServerPlayer::getWorld() const { return dynamic_cast<ServerWorld &>(Player::getWorld()); }
+
 void ServerPlayer::shoot()
 {
-    ServerWorld &world = getServerWorld();
+    ServerWorld &world = getWorld();
     const auto bullet = new Bullet(world.getNextEntityId(), world, getId(), position, rotation);
     world.addEntity(bullet);
     resetShootCooldown();

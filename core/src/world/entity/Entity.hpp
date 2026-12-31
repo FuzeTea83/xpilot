@@ -4,7 +4,9 @@
 #include <glm/glm.hpp>
 
 #include "EntityType.hpp"
-#include "world/World.hpp"
+#include "world/Obstacle.hpp"
+
+class World;
 
 using EntityId = uint16_t;
 
@@ -36,7 +38,7 @@ public:
 
     double getDiameter() const;
 
-    World &getWorld() const;
+    virtual World &getWorld() const;
 
     virtual void tick();
 

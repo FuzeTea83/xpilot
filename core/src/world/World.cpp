@@ -69,6 +69,12 @@ void World::tick()
     }
 }
 
+Entity* World::getEntity(EntityId id)
+{
+    const auto it = std::find_if(_entities.begin(), _entities.end(), [id](const Entity *e) { return e->getId() == id; });
+    return it != _entities.end() ? *it : nullptr;
+}
+
 long World::getSeed() const { return _seed; }
 
 const Chunk &World::getChunk(const uint16_t x, const uint16_t y) const

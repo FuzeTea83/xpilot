@@ -5,6 +5,7 @@
 #include "XPilotEngine.hpp"
 #include "network/PacketProcessor.hpp"
 #include "network/ServerConnectionListener.hpp"
+#include "world/ServerWorld.hpp"
 
 class XPilotServer : public XPilotEngine
 {
@@ -25,7 +26,7 @@ public:
 
     PlayerList &getPlayerList() const { return *_playerList; }
 
-    ServerWorld &getWorld() const override { return dynamic_cast<ServerWorld &>(XPilotEngine::getWorld()); }
+    ServerWorld &getWorld() const override;
 
 protected:
     void tick() const override;

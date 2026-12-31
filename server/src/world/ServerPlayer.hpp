@@ -14,6 +14,7 @@ class ServerPacketListenerImpl;
 class ServerPlayer : public Player
 {
     std::atomic<bool> _connectionClosed = false;
+
 public:
     ServerPacketListenerImpl *connection = nullptr;
 
@@ -23,13 +24,13 @@ public:
 
     void tick() override;
 
-    void markConnectionClosed() { _connectionClosed.store(true); }
+    void markConnectionClosed();
 
     void send(Packet &packet, const std::function<void()> &callback = nullptr) const;
 
     void disconnect(const std::string &reason) const;
 
-    ServerWorld &getServerWorld() const { return dynamic_cast<ServerWorld &>(getWorld()); }
+    ServerWorld &getWorld() const override;
 
     void shoot() override;
 };

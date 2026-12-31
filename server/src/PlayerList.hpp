@@ -4,10 +4,10 @@
 #include <vector>
 
 #include "network/Connection.hpp"
-#include "world/ServerPlayer.hpp"
-
+#include "world/entity/Entity.hpp"
 
 class XPilotServer;
+class ServerPlayer;
 
 class PlayerList
 {

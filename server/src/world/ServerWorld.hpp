@@ -3,9 +3,7 @@
 
 #include <atomic>
 
-#include "XPilotServer.hpp"
 #include "world/World.hpp"
-#include "world/entity/Entity.hpp"
 
 class XPilotServer;
 
@@ -16,14 +14,13 @@ class ServerWorld : public World
 public:
     explicit ServerWorld(XPilotServer &server, long seed = 0);
 
-    XPilotServer &getEngine() const override;
-
     EntityId getNextEntityId();
+
+    XPilotServer &getServer() const;
 
     void addEntity(Entity *entity) override;
 
     void removeEntity(Entity *entity) override;
 };
-
 
 #endif //XPILOT_SERVER_SERVER_LEVEL_HPP

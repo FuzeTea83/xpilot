@@ -7,6 +7,13 @@
 #include "network/PacketProcessor.hpp"
 #include "world/World.hpp"
 
+#define CHUNK_SIZE 32
+#define WORLD_SIZE_IN_CHUNKS 128
+#define CHUNK_COUNT (WORLD_SIZE_IN_CHUNKS * WORLD_SIZE_IN_CHUNKS)
+#define WORLD_SIZE (CHUNK_SIZE * WORLD_SIZE_IN_CHUNKS)
+#define OBSTACLE_COUNT 5000000
+#define OBSTACLE_SIZE 1
+
 class XPilotEngine
 {
     std::atomic<bool> _running = false;
