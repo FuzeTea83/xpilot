@@ -8,7 +8,7 @@
 
 #include "Packet.hpp"
 #include "clientbound/ClientBoundAddEntityPacket.hpp"
-#include "clientbound/ClientBoundCorrectPlayerPositionPacket.hpp"
+#include "clientbound/ClientBoundPlayerPositionSyncPacket.hpp"
 #include "clientbound/ClientBoundPingPacket.hpp"
 #include "clientbound/ClientBoundPlayerMovePacket.hpp"
 #include "clientbound/ClientBoundRemoveEntityPacket.hpp"
@@ -59,11 +59,11 @@ public:
 };
 
 inline const PacketId ClientBoundAddEntityPacketId = PacketRegistry::registerPacket<ClientBoundAddEntityPacket>();
-inline const PacketId ClientBoundCorrectPlayerPositionPacketId = PacketRegistry::registerPacket<ClientBoundCorrectPlayerPositionPacket>();
 inline const PacketId ClientBoundDisconnectPacketId = PacketRegistry::registerPacket<ClientBoundDisconnectPacket>();
 inline const PacketId ClientBoundLoginPacketId = PacketRegistry::registerPacket<ClientBoundLoginPacket>();
 inline const PacketId ClientBoundPingPacketId = PacketRegistry::registerPacket<ClientBoundPingPacket>();
 inline const PacketId ClientBoundPlayerMovePacketId = PacketRegistry::registerPacket<ClientBoundPlayerMovePacket>();
+inline const PacketId ClientBoundPlayerPositionSyncPacketId = PacketRegistry::registerPacket<ClientBoundPlayerPositionSyncPacket>();
 inline const PacketId ClientBoundRemoveGameObjectPacketId = PacketRegistry::registerPacket<ClientBoundRemoveEntityPacket>();
 inline const PacketId ClientBoundWorldSeedPacketId = PacketRegistry::registerPacket<ClientBoundWorldSeedPacket>();
 
