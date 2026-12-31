@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 
 #include "EntityType.hpp"
+#include "world/Chunk.hpp"
 #include "world/Obstacle.hpp"
 
 class World;
@@ -48,16 +49,16 @@ public:
 
     bool isRemoved() const;
 
+    bool isCollidingObstacle(const Obstacle &o) const;
+
+    bool isCollidingEntity(const Entity &other) const;
+
+    std::vector<const Chunk *> *getOverlappingChunks() const;
+
 private:
     void fitPositionToWorldBounds();
 
     void fitRotationToBounds();
-
-    void resolveAllObstacleCollision();
-
-    bool isColliding(const Obstacle &o) const;
-
-    bool resolveObstacleCollision(const Obstacle &o);
 };
 
 #endif //XPILOT_CORE_ENTITY_HPP

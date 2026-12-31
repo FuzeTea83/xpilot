@@ -34,7 +34,9 @@ private:
 
     void resolvePlayerCollision(Player &player);
 
-    bool isCollidingEntity(const Entity &other) const;
+    void resolveAllObstacleCollision();
+
+    bool resolveObstacleCollision(const Obstacle &o);
 };
 
 #endif //XPILOT_CORE_PLAYER_HPP

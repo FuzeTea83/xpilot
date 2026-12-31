@@ -11,13 +11,15 @@ class Bullet : public Entity
 public:
     const EntityId ownerId;
 
-    Bullet(const EntityId id, World &world, const EntityId ownerId, const glm::dvec2 position = glm::dvec2(),
-           const double rotation = 0.0)
-        : Entity(id, world, EntityType::Bullet, RADIUS, position, rotation), ownerId(ownerId)
-    {
-        const double angle = glm::radians(rotation);
-        velocity = glm::dvec2(glm::cos(angle) * SPEED, glm::sin(angle) * SPEED);
-    }
+    Bullet(EntityId id, World &world, EntityId ownerId, glm::dvec2 position = glm::dvec2(), double rotation = 0.0);
+
+    void tick() override;
+
+private:
+
+    bool resolveAllObstacleCollision() const;
+
+    void resolveAllEntityCollision();
 };
 
 #endif //XPILOT_CORE_BULLET_HPP
