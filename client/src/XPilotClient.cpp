@@ -1,7 +1,9 @@
 #include "XPilotClient.h"
 
 #include <imgui.h>
+#include <iostream>
 
+#include "SharedConstants.hpp"
 #include "ImGui/ImGuiLayer.h"
 
 #define BIND_FN(fn) [this](auto&&... args) -> decltype(auto) { return this->fn(std::forward<decltype(args)>(args)...); }
@@ -35,22 +37,40 @@ XPilotClient::~XPilotClient()
 
 void XPilotClient::Run()
 {
-    while (m_Running)
+
+    std::chrono::time_point<std::chrono::steady_clock> prev = std::chrono::steady_clock::now();
+    double accumulator = 0.0;
+    constexpr double deltaTime = 1.0 / XPilot::TICK_RATE;
+
+    while (m_Running.load())
     {
-        std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
-        float deltaTime = std::chrono::duration<float>(currentTime - m_LastFrameTime).count();
-        m_LastFrameTime = currentTime;
+        std::chrono::time_point<std::chrono::steady_clock> now = std::chrono::steady_clock::now();
+        double tickTime = std::chrono::duration<double>(now - prev).count();
+        prev = now;
+        if (tickTime > 0.25) { tickTime = 0.25; }
+        accumulator += tickTime;
 
-        m_Window->OnUpdate();
+        while (accumulator >= deltaTime)
+        {
+            try
+            {
+                m_Window->OnUpdate();
+                Update(deltaTime);
+            }
+            catch (const std::exception &e) { std::cerr << "Error in engine tick: " << e.what() << std::endl; }
+            accumulator -= deltaTime;
+        }
 
-        Update(deltaTime);
-        Render();
+        const double alpha = accumulator / deltaTime;
+
+        Render(alpha);
 
         ImGuiLayer::BeginFrame();
         RenderImGui();
         ImGuiLayer::EndFrame();
 
         SDL_RenderPresent(m_Renderer);
+
     }
 }
 
@@ -61,12 +81,12 @@ void XPilotClient::Update(float deltaTime)
     if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_A]) m_PlayerPosition.x -= deltaTime * 100;
     if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_D]) m_PlayerPosition.x += deltaTime * 100;
     if (m_PlayerPosition.x < 0) m_PlayerPosition.x = 0;
-    if (m_PlayerPosition.x > WORLD_SIZE) m_PlayerPosition.x = WORLD_SIZE;
+    if (m_PlayerPosition.x > XPilot::WORLD_SIZE) m_PlayerPosition.x = XPilot::WORLD_SIZE;
     if (m_PlayerPosition.y < 0) m_PlayerPosition.y = 0;
-    if (m_PlayerPosition.y > WORLD_SIZE) m_PlayerPosition.y = WORLD_SIZE;
+    if (m_PlayerPosition.y > XPilot::WORLD_SIZE) m_PlayerPosition.y = XPilot::WORLD_SIZE;
 }
 
-void XPilotClient::Render()
+void XPilotClient::Render(double alpha)
 {
     SDL_SetRenderDrawColor(m_Renderer, 0, 0, 0, 255);
     SDL_RenderClear(m_Renderer);

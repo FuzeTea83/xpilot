@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -19,7 +20,7 @@ public:
 
     void Run();
     void Update(float deltaTime);
-    void Render();
+    void Render(double alpha);
     void RenderImGui();
     void OnEvent(Event& event);
 
@@ -29,7 +30,7 @@ public:
     static XPilotClient* Get() { return s_Instance; }
 
 private:
-    bool m_Running = true;
+    std::atomic<bool> m_Running{true};
 
     std::chrono::steady_clock::time_point m_LastFrameTime = std::chrono::steady_clock::now();
 
