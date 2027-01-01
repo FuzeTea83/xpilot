@@ -4,7 +4,8 @@
 
 #include "XPilotServer.hpp"
 
-ServerConnectionListener::ServerConnectionListener(XPilotServer &server) : _server(server), _port(0), _running(false) {}
+ServerConnectionListener::ServerConnectionListener(XPilotServer &server)
+    : _server(server), _port(0), _running(false) {}
 
 ServerConnectionListener::~ServerConnectionListener() { stopTcpServer(); }
 

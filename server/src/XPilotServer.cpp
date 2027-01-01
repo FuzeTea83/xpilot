@@ -78,10 +78,7 @@ void XPilotServer::run()
             accumulator -= deltaTime;
         }
 
-        if (accumulator < deltaTime)
-        {
-            std::this_thread::sleep_for(std::chrono::duration<double>(deltaTime - accumulator));
-        }
+        if (accumulator < deltaTime) { std::this_thread::sleep_for(std::chrono::duration<double>(deltaTime - accumulator)); }
     }
     _serverThreadId = {};
 }

@@ -14,19 +14,24 @@ class ServerPacketListenerImpl;
 class ServerPlayer : public Player
 {
     std::atomic<bool> _connectionClosed = false;
+    ServerPacketListenerImpl *_connection = nullptr;
 
 public:
-    ServerPacketListenerImpl *connection = nullptr;
-
     ServerPlayer(EntityId id, ServerWorld &world, glm::dvec2 position = glm::dvec2(0.0), double rotation = 0.0);
 
     ~ServerPlayer() override;
 
     void tick() override;
 
+    void setConnection(ServerPacketListenerImpl *connection);
+
     void markConnectionClosed();
 
-    void send(Packet &packet, const std::function<void()> &callback = nullptr) const;
+    void sendMovement() const;
+
+    void send(Packet &packet, bool flush = true) const;
+
+    void send(Packet &packet, const std::function<void()> &callback) const;
 
     void disconnect(const std::string &reason) const;
 
