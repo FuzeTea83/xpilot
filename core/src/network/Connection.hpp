@@ -35,7 +35,7 @@ public:
 
     Connection &operator=(Connection &&) = delete;
 
-    static Connection connectToServer(const std::string &host, uint16_t port, PacketProcessor &packetProcessor);
+    static std::unique_ptr<Connection> connectToServer(const std::string &host, uint16_t port, PacketProcessor &packetProcessor);
 
     void setPacketListener(PacketListener *listener);
 
@@ -56,9 +56,11 @@ private:
 
     Packet *decodePacket();
 
-    Packet *receive();
+    void receive(std::queue<Packet *> &packets);
 
-    void receiveLoop();
+    void receiveLoop() noexcept;
+
+    void flushUnsafe() const;
 };
 
 #endif //XPILOT_CORE_CONNECTION_HPP

@@ -50,13 +50,18 @@ void PacketProcessor::scheduleIfPossible(PacketListener &listener, Packet *packe
 
 void PacketProcessor::processQueuedPackets()
 {
-    std::unique_lock lock(_mutex);
-    while (!_packetQueue.empty())
-    {
-        const auto [listener, packet] = _packetQueue.front();
-        _packetQueue.pop();
+    std::queue<std::pair<PacketListener &, Packet *> > packets;
 
-        lock.unlock();
+    {
+        std::unique_lock lock(_mutex);
+        packets.swap(_packetQueue);
+    }
+
+    while (!packets.empty())
+    {
+        const auto [listener, packet] = packets.front();
+        packets.pop();
+
         try { packet->handle(listener); }
         catch (const std::exception &e) { std::cerr << "Error handling packet: " << e.what() << std::endl; }
         delete packet;
