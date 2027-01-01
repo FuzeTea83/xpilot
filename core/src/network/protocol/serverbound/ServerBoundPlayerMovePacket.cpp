@@ -27,3 +27,5 @@ void ServerBoundPlayerMovePacket::handle(PacketListener &listener)
 }
 
 PacketId ServerBoundPlayerMovePacket::getPacketId() { return ServerBoundPlayerMovePacketId; }
+
+std::string_view ServerBoundPlayerMovePacket::getPacketName() const { return "ServerBoundPlayerMovePacket"; }

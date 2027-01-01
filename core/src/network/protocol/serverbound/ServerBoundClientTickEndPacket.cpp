@@ -7,10 +7,7 @@ ServerBoundClientTickEndPacket::ServerBoundClientTickEndPacket() {}
 
 ServerBoundClientTickEndPacket::ServerBoundClientTickEndPacket(ByteBuffer &) {}
 
-void ServerBoundClientTickEndPacket::write(ByteBuffer &buffer) const
-{
-    buffer.putRelative<char>(0);
-}
+void ServerBoundClientTickEndPacket::write(ByteBuffer &) const {}
 
 void ServerBoundClientTickEndPacket::handle(PacketListener &listener)
 {
@@ -19,3 +16,5 @@ void ServerBoundClientTickEndPacket::handle(PacketListener &listener)
 }
 
 PacketId ServerBoundClientTickEndPacket::getPacketId() { return ServerBoundClientTickEndPacketId; }
+
+std::string_view ServerBoundClientTickEndPacket::getPacketName() const { return "ServerBoundClientTickEndPacket"; }

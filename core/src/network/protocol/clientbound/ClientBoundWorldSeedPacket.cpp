@@ -9,10 +9,7 @@ ClientBoundWorldSeedPacket::ClientBoundWorldSeedPacket(const long seed)
 ClientBoundWorldSeedPacket::ClientBoundWorldSeedPacket(ByteBuffer &buffer)
     : seed(*buffer.getRelative<long>()) {}
 
-void ClientBoundWorldSeedPacket::write(ByteBuffer &buffer) const
-{
-    buffer.putRelative<long>(seed);
-}
+void ClientBoundWorldSeedPacket::write(ByteBuffer &buffer) const { buffer.putRelative<long>(seed); }
 
 void ClientBoundWorldSeedPacket::handle(PacketListener &listener)
 {
@@ -21,3 +18,5 @@ void ClientBoundWorldSeedPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundWorldSeedPacket::getPacketId() { return ClientBoundWorldSeedPacketId; }
+
+std::string_view ClientBoundWorldSeedPacket::getPacketName() const { return "ClientBoundWorldSeedPacket"; }

@@ -9,10 +9,7 @@ ClientBoundPingPacket::ClientBoundPingPacket(const uint8_t id)
 ClientBoundPingPacket::ClientBoundPingPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<uint8_t>(buffer.remaining())) {}
 
-void ClientBoundPingPacket::write(ByteBuffer &buffer) const
-{
-    buffer.putRelative<uint8_t>(id);
-}
+void ClientBoundPingPacket::write(ByteBuffer &buffer) const { buffer.putRelative<uint8_t>(id); }
 
 void ClientBoundPingPacket::handle(PacketListener &listener)
 {
@@ -21,3 +18,5 @@ void ClientBoundPingPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundPingPacket::getPacketId() { return ClientBoundPingPacketId; }
+
+std::string_view ClientBoundPingPacket::getPacketName() const { return "ClientBoundPingPacket"; }

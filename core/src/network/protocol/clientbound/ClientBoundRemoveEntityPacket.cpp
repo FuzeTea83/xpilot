@@ -9,10 +9,7 @@ ClientBoundRemoveEntityPacket::ClientBoundRemoveEntityPacket(const EntityId id)
 ClientBoundRemoveEntityPacket::ClientBoundRemoveEntityPacket(ByteBuffer &buffer)
     : id(*buffer.getRelative<EntityId>()) {}
 
-void ClientBoundRemoveEntityPacket::write(ByteBuffer &buffer) const
-{
-    buffer.putRelative<EntityId>(id);
-}
+void ClientBoundRemoveEntityPacket::write(ByteBuffer &buffer) const { buffer.putRelative<EntityId>(id); }
 
 void ClientBoundRemoveEntityPacket::handle(PacketListener &listener)
 {
@@ -21,3 +18,5 @@ void ClientBoundRemoveEntityPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundRemoveEntityPacket::getPacketId() { return ClientBoundRemoveGameObjectPacketId; }
+
+std::string_view ClientBoundRemoveEntityPacket::getPacketName() const { return "ClientBoundRemoveEntityPacket"; }

@@ -18,6 +18,8 @@ struct ClientBoundPlayerPositionSyncPacket : Packet
     void handle(PacketListener &listener) override;
 
     PacketId getPacketId() override;
+
+    std::string_view getPacketName() const override;
 };
 
 #endif //XPILOT_CORE_CLIENT_BOUND_PLAYER_POSITION_SYNC_PACKET_HPP

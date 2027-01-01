@@ -26,6 +26,8 @@ struct ClientBoundAddEntityPacket : Packet
     void handle(PacketListener &listener) override;
 
     PacketId getPacketId() override;
+
+    std::string_view getPacketName() const override;
 };
 
 #endif //XPILOT_CORE_CLIENT_BOUND_ADD_ENTITY_PACKET_HPP

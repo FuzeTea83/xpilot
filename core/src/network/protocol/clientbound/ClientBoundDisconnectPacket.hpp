@@ -16,6 +16,8 @@ struct ClientBoundDisconnectPacket : Packet
     void handle(PacketListener &listener) override;
 
     PacketId getPacketId() override;
+
+    std::string_view getPacketName() const override;
 };
 
 

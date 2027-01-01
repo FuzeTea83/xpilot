@@ -30,3 +30,5 @@ void ClientBoundPlayerMovePacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundPlayerMovePacket::getPacketId() { return ClientBoundPlayerMovePacketId; }
+
+std::string_view ClientBoundPlayerMovePacket::getPacketName() const { return "ClientBoundPlayerMovePacket"; }

@@ -21,3 +21,5 @@ void ServerBoundPongPacket::handle(PacketListener &listener)
 }
 
 PacketId ServerBoundPongPacket::getPacketId() { return ServerBoundPongPacketId; }
+
+std::string_view ServerBoundPongPacket::getPacketName() const { return "ServerBoundPongPacket"; }

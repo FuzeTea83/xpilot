@@ -18,3 +18,5 @@ void ClientBoundLoginPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundLoginPacket::getPacketId() { return ClientBoundLoginPacketId; }
+
+std::string_view ClientBoundLoginPacket::getPacketName() const { return "ClientBoundLoginPacket"; }

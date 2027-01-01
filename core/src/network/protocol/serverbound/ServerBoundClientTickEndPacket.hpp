@@ -14,6 +14,8 @@ struct ServerBoundClientTickEndPacket : Packet
     void handle(PacketListener &listener) override;
 
     PacketId getPacketId() override;
+
+    std::string_view getPacketName() const override;
 };
 
 #endif //XPILOT_SERVER_SERVER_BOUND_CLIENT_TICK_END_PACKET_HPP

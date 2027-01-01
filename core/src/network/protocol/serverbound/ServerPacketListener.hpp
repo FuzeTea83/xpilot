@@ -16,8 +16,6 @@ struct ServerPacketListener : PacketListener
     virtual void handlePlayerShootPacket(const ServerBoundPlayerShootPacket &packet) = 0;
 
     virtual void handlePongPacket(const ServerBoundPongPacket &packet) = 0;
-
-
 };
 
 #endif //XPILOT_CORE_SERVER_PACKET_LISTENER_HPP

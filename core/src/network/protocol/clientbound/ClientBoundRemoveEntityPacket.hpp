@@ -17,6 +17,8 @@ struct ClientBoundRemoveEntityPacket : Packet
     void handle(PacketListener &listener) override;
 
     PacketId getPacketId() override;
+
+    std::string_view getPacketName() const override;
 };
 
 #endif //XPILOT_CORE_CLIENT_BOUND_REMOVE_ENTITY_PACKET_HPP

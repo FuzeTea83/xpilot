@@ -21,3 +21,5 @@ void ClientBoundDisconnectPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundDisconnectPacket::getPacketId() { return ClientBoundDisconnectPacketId; }
+
+std::string_view ClientBoundDisconnectPacket::getPacketName() const { return "ClientBoundDisconnectPacket"; }

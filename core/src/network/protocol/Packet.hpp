@@ -15,6 +15,8 @@ struct Packet
     virtual void handle(PacketListener &listener) = 0;
 
     virtual PacketId getPacketId() = 0;
+
+    virtual std::string_view getPacketName() const = 0;
 };
 
 #endif //XPILOT_CORE_PACKET_HPP

@@ -38,3 +38,5 @@ void ClientBoundAddEntityPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundAddEntityPacket::getPacketId() { return ClientBoundAddEntityPacketId; }
+
+std::string_view ClientBoundAddEntityPacket::getPacketName() const { return "ClientBoundAddEntityPacket"; }

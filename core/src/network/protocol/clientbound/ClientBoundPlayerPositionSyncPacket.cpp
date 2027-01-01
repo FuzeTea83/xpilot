@@ -27,3 +27,5 @@ void ClientBoundPlayerPositionSyncPacket::handle(PacketListener &listener)
 }
 
 PacketId ClientBoundPlayerPositionSyncPacket::getPacketId() { return ClientBoundPlayerPositionSyncPacketId; }
+
+std::string_view ClientBoundPlayerPositionSyncPacket::getPacketName() const { return "ClientBoundPlayerPositionSyncPacket"; }
