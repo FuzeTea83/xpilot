@@ -17,7 +17,9 @@ void Player::kill() { _dead = true; }
 void Player::tick()
 {
     Entity::tick();
+    resolveAllObstacleCollision();
     resolveAllEntityCollision();
+    correctPositionInWorld();
 }
 
 bool Player::canShoot() const
@@ -45,6 +47,7 @@ void Player::resolveAllEntityCollision()
     for (auto it = entities.begin(); it != entities.end() && !_dead; ++it)
     {
         Entity *entity = *it;
+        if (entity->isRemoved()) { continue; }
         if (entity->getId() == getId()) { continue; }
 
         switch (entity->getType())
@@ -55,7 +58,7 @@ void Player::resolveAllEntityCollision()
                 if (otherPlayer != nullptr) { resolvePlayerCollision(*otherPlayer); }
                 break;
             }
-            case EntityType::Bullet: { break; }
+            case EntityType::Bullet: { break; } // Bullet collision is handled by Bullet
         }
     }
 }
@@ -83,7 +86,6 @@ void Player::resolvePlayerCollision(Player &player)
     player.position += normal * penetration * 0.5;
 }
 
-
 void Player::resolveAllObstacleCollision()
 {
     const std::vector<const Chunk *> *chunkToCheck = getOverlappingChunks();
@@ -94,13 +96,9 @@ void Player::resolveAllObstacleCollision()
     {
         bool anyCollision = false;
 
-
         for (const auto *chunk: *chunkToCheck)
         {
-            for (const auto &obstacle: chunk->obstacles)
-            {
-                if (resolveObstacleCollision(obstacle)) { anyCollision = true; }
-            }
+            for (const auto &obstacle: chunk->obstacles) { if (resolveObstacleCollision(obstacle)) { anyCollision = true; } }
         }
 
         if (!anyCollision) { break; }

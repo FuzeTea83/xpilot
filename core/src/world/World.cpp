@@ -51,6 +51,7 @@ void World::tick()
         Entity *entity = *it;
         if (entity->isRemoved())
         {
+            onEntityRemove(entity);
             delete entity;
             it = _entities.erase(it);
         }
@@ -71,23 +72,19 @@ Entity *World::getEntity(EntityId id)
 
 long World::getSeed() const { return _seed; }
 
-const Chunk &World::getChunk(const uint16_t x, const uint16_t y) const
+const Chunk &World::getChunk(const int x, const int y) const
 {
-    if (x >= XPilot::WORLD_SIZE_IN_CHUNKS || y >= XPilot::WORLD_SIZE_IN_CHUNKS)
-    {
-        throw std::out_of_range("Chunk coordinates out of bounds");
-    }
-    return _chunks[x + y * XPilot::WORLD_SIZE_IN_CHUNKS];
+    return _chunks[x % XPilot::WORLD_SIZE_IN_CHUNKS + y % XPilot::WORLD_SIZE_IN_CHUNKS * XPilot::WORLD_SIZE_IN_CHUNKS];
 }
 
 const Chunk &World::getChunk(const double x, const double y) const
 {
-    if (!std::isfinite(x) || !std::isfinite(y) || x < 0 || y < 0 || x >= XPilot::WORLD_SIZE || y >= XPilot::WORLD_SIZE)
+    if (!std::isfinite(x) || !std::isfinite(y))
     {
         throw std::out_of_range("World coordinates out of bounds");
     }
-    return _chunks[static_cast<size_t>(x / XPilot::CHUNK_SIZE) + static_cast<size_t>(y / XPilot::CHUNK_SIZE) *
-                   XPilot::WORLD_SIZE_IN_CHUNKS];
+
+    return getChunk(static_cast<int>(x  / XPilot::CHUNK_SIZE), static_cast<int>(y / XPilot::CHUNK_SIZE));
 }
 
 void World::generate(const long seed)
@@ -111,6 +108,8 @@ glm::dvec2 World::getSpawnPosition() const
     // TODO Change and use a random position
     return glm::dvec2(0, 0);
 }
+
+void World::onEntityRemove(Entity *entity) {}
 
 void World::generateObstacles() const
 {

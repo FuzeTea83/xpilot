@@ -7,8 +7,7 @@
 
 Entity::Entity(const EntityId id, World &world, const EntityType type, const double radius, const glm::dvec2 position,
                const double rotation)
-    : _world(world), _id(id), _type(type), _radius(radius), _diameter(2.0 * radius), position(position),
-      rotation(rotation) {}
+    : _world(world), _id(id), _type(type), _radius(radius), _diameter(2.0 * radius), position(position), rotation(rotation) {}
 
 EntityId Entity::getId() const { return _id; }
 
@@ -22,9 +21,9 @@ World &Entity::getWorld() const { return _world; }
 
 void Entity::tick()
 {
-    fitRotationToBounds();
-    fitPositionToWorldBounds();
     oldPosition = position;
+    oldRotation = rotation;
+    tickCount++;
 }
 
 double Entity::getRotationToRadians() const { return glm::radians(rotation); }
@@ -79,7 +78,7 @@ std::vector<const Chunk *> *Entity::getOverlappingChunks() const
     return overlappingChunks;
 }
 
-void Entity::fitPositionToWorldBounds()
+void Entity::correctPositionInWorld()
 {
     const auto wrap = [](const double value)
     {
@@ -87,6 +86,5 @@ void Entity::fitPositionToWorldBounds()
         return wrapped < 0 ? wrapped + XPilot::WORLD_SIZE : wrapped;
     };
     position = glm::dvec2(wrap(position.x), wrap(position.y));
+    rotation = std::fmod(rotation, 360.0);
 }
-
-void Entity::fitRotationToBounds() { rotation = std::fmod(rotation, 360.0); }

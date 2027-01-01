@@ -3,8 +3,7 @@
 #include "Player.hpp"
 #include "world/World.hpp"
 
-Bullet::Bullet(const EntityId id, World &world, const EntityId ownerId, const glm::dvec2 position,
-               const double rotation)
+Bullet::Bullet(const EntityId id, World &world, const EntityId ownerId, const glm::dvec2 position, const double rotation)
     : Entity(id, world, EntityType::Bullet, RADIUS, position, rotation), ownerId(ownerId)
 {
     const double angle = glm::radians(rotation);
@@ -14,6 +13,12 @@ Bullet::Bullet(const EntityId id, World &world, const EntityId ownerId, const gl
 void Bullet::tick()
 {
     Entity::tick();
+    if (tickCount > MAX_TICKS)
+    {
+        remove();
+        return;
+    }
+    position += glm::dvec2(velocity.x / XPilot::TICK_RATE, velocity.y / XPilot::TICK_RATE);
     if (resolveAllObstacleCollision())
     {
         remove();
@@ -26,19 +31,14 @@ bool Bullet::resolveAllObstacleCollision() const
 {
     const std::vector<const Chunk *> *chunkToCheck = getOverlappingChunks();
 
-    constexpr int iterations = 4;
-
-    for (int i = 0; i < iterations; i++)
+    for (const auto *chunk: *chunkToCheck)
     {
-        for (const auto *chunk: *chunkToCheck)
+        for (const auto &obstacle: chunk->obstacles)
         {
-            for (const auto &obstacle: chunk->obstacles)
+            if (isCollidingObstacle(obstacle))
             {
-                if (isCollidingObstacle(obstacle))
-                {
-                    delete chunkToCheck;
-                    return true;
-                }
+                delete chunkToCheck;
+                return true;
             }
         }
     }
@@ -54,6 +54,7 @@ void Bullet::resolveAllEntityCollision()
     for (auto it = entities.begin(); it != entities.end() && !isRemoved(); ++it)
     {
         Entity *entity = *it;
+        if (entity->isRemoved()) { continue; }
         if (entity->getId() == getId()) { continue; }
 
         switch (entity->getType())

@@ -21,13 +21,14 @@ class Entity
     const double _diameter;
 
 public:
+    uint32_t tickCount = 0;
     glm::dvec2 position;
     glm::dvec2 oldPosition;
     glm::dvec2 velocity;
+    double oldRotation = 0;
     double rotation;
 
-    Entity(EntityId id, World &world, EntityType type, double radius, glm::dvec2 position = glm::dvec2(),
-           double rotation = 0.0);
+    Entity(EntityId id, World &world, EntityType type, double radius, glm::dvec2 position = glm::dvec2(), double rotation = 0.0);
 
     virtual ~Entity() = default;
 
@@ -55,10 +56,7 @@ public:
 
     std::vector<const Chunk *> *getOverlappingChunks() const;
 
-private:
-    void fitPositionToWorldBounds();
-
-    void fitRotationToBounds();
+    void correctPositionInWorld();
 };
 
 #endif //XPILOT_CORE_ENTITY_HPP

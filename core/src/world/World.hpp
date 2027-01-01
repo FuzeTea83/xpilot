@@ -36,7 +36,7 @@ public:
 
     long getSeed() const;
 
-    const Chunk &getChunk(uint16_t x, uint16_t y) const;
+    const Chunk &getChunk(int x, int y) const;
 
     const Chunk &getChunk(double x, double y) const;
 
@@ -51,6 +51,8 @@ public:
     virtual void removeEntity(Entity *entity);
 
     glm::dvec2 getSpawnPosition() const;
+
+    virtual void onEntityRemove(Entity *entity);
 
 private:
     void generateObstacles() const;
