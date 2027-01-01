@@ -5,12 +5,14 @@
 
 #include "SharedConstants.hpp"
 #include "ImGui/ImGuiLayer.h"
+#include "network/ClientPacketListenerImpl.hpp"
+#include "world/ClientWorld.hpp"
 
 #define BIND_FN(fn) [this](auto&&... args) -> decltype(auto) { return this->fn(std::forward<decltype(args)>(args)...); }
 
-XPilotClient* XPilotClient::s_Instance = nullptr;
+XPilotClient *XPilotClient::s_Instance = nullptr;
 
-XPilotClient::XPilotClient(const std::vector<std::string>& args)
+XPilotClient::XPilotClient(const std::vector<std::string> &args)
 {
     s_Instance = this;
 
@@ -25,7 +27,12 @@ XPilotClient::XPilotClient(const std::vector<std::string>& args)
 
     ImGuiLayer::Init(m_Window->GetSDLWindow(), m_Renderer);
 
-    m_World = std::make_shared<World>(0xAA); // Test World
+    m_packetProcessor = std::make_unique<PacketProcessor>();
+    m_Connection = Connection::connectToServer("127.0.0.1", 5000, *m_packetProcessor);
+    m_PacketListener = std::make_unique<ClientPacketListenerImpl>(*this, *m_Connection);
+    m_Connection->setPacketListener(m_PacketListener.get());
+
+    m_World = std::make_shared<ClientWorld>(*this, 0xAA); // Test World
     m_PlayerPosition = {1, 1};
 }
 
@@ -37,7 +44,6 @@ XPilotClient::~XPilotClient()
 
 void XPilotClient::Run()
 {
-
     std::chrono::time_point<std::chrono::steady_clock> prev = std::chrono::steady_clock::now();
     double accumulator = 0.0;
     constexpr double deltaTime = 1.0 / XPilot::TICK_RATE;
@@ -55,7 +61,7 @@ void XPilotClient::Run()
             try
             {
                 m_Window->OnUpdate();
-                Update(deltaTime);
+                Update();
             }
             catch (const std::exception &e) { std::cerr << "Error in engine tick: " << e.what() << std::endl; }
             accumulator -= deltaTime;
@@ -70,20 +76,21 @@ void XPilotClient::Run()
         ImGuiLayer::EndFrame();
 
         SDL_RenderPresent(m_Renderer);
-
     }
 }
 
-void XPilotClient::Update(float deltaTime)
+void XPilotClient::Update()
 {
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_W]) m_PlayerPosition.y -= deltaTime * 100;
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_S]) m_PlayerPosition.y += deltaTime * 100;
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_A]) m_PlayerPosition.x -= deltaTime * 100;
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_D]) m_PlayerPosition.x += deltaTime * 100;
+    m_packetProcessor->processQueuedPackets();
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_W]) m_PlayerPosition.y -= XPilot::TICK_RATE * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_S]) m_PlayerPosition.y += XPilot::TICK_RATE * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_A]) m_PlayerPosition.x -= XPilot::TICK_RATE * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_D]) m_PlayerPosition.x += XPilot::TICK_RATE * 100;
     if (m_PlayerPosition.x < 0) m_PlayerPosition.x = 0;
     if (m_PlayerPosition.x > XPilot::WORLD_SIZE) m_PlayerPosition.x = XPilot::WORLD_SIZE;
     if (m_PlayerPosition.y < 0) m_PlayerPosition.y = 0;
     if (m_PlayerPosition.y > XPilot::WORLD_SIZE) m_PlayerPosition.y = XPilot::WORLD_SIZE;
+    m_World->tick();
 }
 
 void XPilotClient::Render(double alpha)
@@ -100,14 +107,15 @@ void XPilotClient::Render(double alpha)
 
 void XPilotClient::RenderImGui()
 {
-    ImGuiIO& io = ImGui::GetIO();
+    ImGuiIO &io = ImGui::GetIO();
 
     ImGui::BeginMainMenuBar();
     {
         ImGui::MenuItem("XPilot", 0, false, false);
         if (ImGui::BeginMenu("File"))
         {
-            if (ImGui::MenuItem("Fullscreen", 0, m_Window->IsFullscreen())) m_Window->SetFullscreen(!m_Window->IsFullscreen());
+            if (ImGui::MenuItem("Fullscreen", 0, m_Window->IsFullscreen())) m_Window->SetFullscreen(
+                !m_Window->IsFullscreen());
             ImGui::Separator();
             if (ImGui::MenuItem("Exit", "Alt + F4")) m_Running = false;
             ImGui::EndMenu();
@@ -125,7 +133,7 @@ void XPilotClient::RenderImGui()
     ImGui::End();
 }
 
-void XPilotClient::OnEvent(Event& event)
+void XPilotClient::OnEvent(Event &event)
 {
     EventDispatcher dispatcher(event);
     dispatcher.Dispatch<WindowClosedEvent>(BIND_FN(OnWindowClosedEvent));
@@ -134,14 +142,16 @@ void XPilotClient::OnEvent(Event& event)
     ImGuiLayer::OnEvent(event);
 }
 
-bool XPilotClient::OnWindowClosedEvent(WindowClosedEvent& event)
+bool XPilotClient::OnWindowClosedEvent(WindowClosedEvent &event)
 {
     m_Running = false;
     return true;
 }
 
-bool XPilotClient::OnWindowResizeEvent(WindowResizedEvent& event)
+bool XPilotClient::OnWindowResizeEvent(WindowResizedEvent &event)
 {
     m_WorldRenderer->OnWindowResize({event.GetWidth(), event.GetHeight()});
     return true;
 }
+
+ClientWorld &XPilotClient::getWorld() const { return *m_World; }
