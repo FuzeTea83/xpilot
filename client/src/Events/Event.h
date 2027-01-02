@@ -10,7 +10,7 @@ enum class EventType
 {
     WindowClosed, WindowResized,
     MouseMoved, MouseScrolled, MouseButtonPressed, MouseButtonReleased,
-    KeyPressed, KeyReleased
+    KeyPressed, KeyReleased, CharacterTyped
 };
 
 #define EVENT_CLASS_TYPE(type) static EventType GetStaticType() { return EventType::type; } \

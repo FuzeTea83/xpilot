@@ -123,6 +123,20 @@ bool EventHandler::OnEvent(void* data, SDL_Event* event)
             return true;
         }
 
+    case SDL_EVENT_TEXT_INPUT:
+        {
+            Window* window = Window::s_WindowMap[SDL_GetWindowFromID(event->text.windowID)];
+            if (window && window->GetEventCallback())
+            {
+                CharacterTypedEvent e(*event->text.text);
+                e.WindowID = event->text.windowID;
+                e.SDLEvent = event;
+                window->GetEventCallback()(e);
+                return false;
+            }
+            return true;
+        }
+
     default: return true;
     }
 }

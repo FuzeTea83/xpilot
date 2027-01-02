@@ -27,17 +27,14 @@ XPilotClient::XPilotClient(const std::vector<std::string> &args)
 
     ImGuiLayer::Init(m_Window->GetSDLWindow(), m_Renderer);
 
-    m_packetProcessor = std::make_unique<PacketProcessor>();
-    m_Connection = Connection::connectToServer("127.0.0.1", 5000, *m_packetProcessor);
-    m_PacketListener = std::make_unique<ClientPacketListenerImpl>(*this, *m_Connection);
-    m_Connection->setPacketListener(m_PacketListener.get());
-
     m_World = std::make_shared<ClientWorld>(*this, 0xAA); // Test World
-    m_PlayerPosition = {1, 1};
+    m_PlayerPosition = {0, 0};
 }
 
 XPilotClient::~XPilotClient()
 {
+    m_Connection.reset();
+
     ImGuiLayer::Shutdown();
     SDL_Quit();
 }
@@ -71,7 +68,8 @@ void XPilotClient::Run()
 
 void XPilotClient::Update(double deltaTime)
 {
-    m_packetProcessor->processQueuedPackets();
+    if (m_packetProcessor) m_packetProcessor->processQueuedPackets();
+
     if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_W]) m_PlayerPosition.y -= deltaTime * 100;
     if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_S]) m_PlayerPosition.y += deltaTime * 100;
     if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_A]) m_PlayerPosition.x -= deltaTime * 100;
@@ -80,6 +78,7 @@ void XPilotClient::Update(double deltaTime)
     if (m_PlayerPosition.x > XPilot::WORLD_SIZE) m_PlayerPosition.x = XPilot::WORLD_SIZE;
     if (m_PlayerPosition.y < 0) m_PlayerPosition.y = 0;
     if (m_PlayerPosition.y > XPilot::WORLD_SIZE) m_PlayerPosition.y = XPilot::WORLD_SIZE;
+
     m_World->tick();
 }
 
@@ -98,12 +97,34 @@ void XPilotClient::Render()
 void XPilotClient::RenderImGui()
 {
     ImGuiIO &io = ImGui::GetIO();
+    static auto serverAddress = new char[256];
+    static uint32_t serverPort = 0;
 
     ImGui::BeginMainMenuBar();
     {
         ImGui::MenuItem("XPilot", 0, false, false);
         if (ImGui::BeginMenu("File"))
         {
+            if (ImGui::MenuItem("Connect to local server", 0, m_Connection && !m_Connection->isDisconnected(), !m_Connection || m_Connection->isDisconnected()))
+            {
+                try
+                {
+                    m_packetProcessor = std::make_unique<PacketProcessor>();
+                    m_Connection = Connection::connectToServer("127.0.0.1", 5000, *m_packetProcessor);
+                    m_PacketListener = std::make_unique<ClientPacketListenerImpl>(*this, *m_Connection);
+                    m_Connection->setPacketListener(m_PacketListener.get());
+                }
+                catch (const std::exception& e)
+                {
+                    std::cerr << "Error connecting to server: " << e.what() << std::endl;
+                }
+            }
+            if (ImGui::MenuItem("Connect...", 0, m_Connection && !m_Connection->isDisconnected(), !m_Connection || m_Connection->isDisconnected()))
+            {
+                serverAddress[0] = '\0';
+                serverPort = 0;
+                m_ConnectToWindowOpen = true;
+            }
             if (ImGui::MenuItem("Fullscreen", 0, m_Window->IsFullscreen())) m_Window->SetFullscreen(
                 !m_Window->IsFullscreen());
             ImGui::Separator();
@@ -112,6 +133,33 @@ void XPilotClient::RenderImGui()
         }
     }
     ImGui::EndMainMenuBar();
+
+    if (m_ConnectToWindowOpen)
+    {
+        ImGui::Begin("ConnectTo", &m_ConnectToWindowOpen);
+
+        ImGui::InputText("Server address", serverAddress, 256);
+
+        ImGui::InputScalar("Server port", ImGuiDataType_U32, &serverPort);
+
+        if (ImGui::Button("Connect"))
+        {
+            try
+            {
+                m_packetProcessor = std::make_unique<PacketProcessor>();
+                m_Connection = Connection::connectToServer(serverAddress, serverPort, *m_packetProcessor);
+                m_PacketListener = std::make_unique<ClientPacketListenerImpl>(*this, *m_Connection);
+                m_Connection->setPacketListener(m_PacketListener.get());
+            }
+            catch (const std::exception& e)
+            {
+                std::cerr << "Error connecting to server: " << e.what() << std::endl;
+            }
+            m_ConnectToWindowOpen = false;
+        }
+
+        ImGui::End();
+    }
 
     ImGui::Begin("XPilot Client");
     {

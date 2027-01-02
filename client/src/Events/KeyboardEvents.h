@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Event.h"
+
 class KeyPressedEvent : public Event
 {
 public:
@@ -32,4 +34,17 @@ private:
     SDL_Scancode m_Scancode;
     SDL_Keycode m_Keycode;
     SDL_Keymod m_Mod;
+};
+
+class CharacterTypedEvent : public Event
+{
+public:
+    CharacterTypedEvent(char character) : m_Character(character) {}
+
+    char GetCharacter() const { return m_Character; }
+
+    EVENT_CLASS_TYPE(CharacterTyped)
+
+private:
+    char m_Character;
 };
