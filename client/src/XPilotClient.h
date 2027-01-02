@@ -22,8 +22,8 @@ public:
     ~XPilotClient();
 
     void Run();
-    void Update();
-    void Render(double alpha);
+    void Update(double deltaTime);
+    void Render();
     void RenderImGui();
     void OnEvent(Event& event);
 
@@ -35,7 +35,7 @@ public:
     static XPilotClient* Get() { return s_Instance; }
 
 private:
-    std::atomic<bool> m_Running{true};
+    bool m_Running{true};
 
     std::chrono::steady_clock::time_point m_LastFrameTime = std::chrono::steady_clock::now();
 

@@ -45,31 +45,21 @@ XPilotClient::~XPilotClient()
 void XPilotClient::Run()
 {
     std::chrono::time_point<std::chrono::steady_clock> prev = std::chrono::steady_clock::now();
-    double accumulator = 0.0;
-    constexpr double deltaTime = 1.0 / XPilot::TICK_RATE;
 
-    while (m_Running.load())
+    while (m_Running)
     {
         std::chrono::time_point<std::chrono::steady_clock> now = std::chrono::steady_clock::now();
-        double tickTime = std::chrono::duration<double>(now - prev).count();
+        double deltaTime = std::chrono::duration<double>(now - prev).count();
         prev = now;
-        if (tickTime > 0.25) { tickTime = 0.25; }
-        accumulator += tickTime;
 
-        while (accumulator >= deltaTime)
+        try
         {
-            try
-            {
-                m_Window->OnUpdate();
-                Update();
-            }
-            catch (const std::exception &e) { std::cerr << "Error in engine tick: " << e.what() << std::endl; }
-            accumulator -= deltaTime;
+            m_Window->OnUpdate();
+            Update(deltaTime);
         }
+        catch (const std::exception &e) { std::cerr << "Error in engine tick: " << e.what() << std::endl; }
 
-        const double alpha = accumulator / deltaTime;
-
-        Render(alpha);
+        Render();
 
         ImGuiLayer::BeginFrame();
         RenderImGui();
@@ -79,13 +69,13 @@ void XPilotClient::Run()
     }
 }
 
-void XPilotClient::Update()
+void XPilotClient::Update(double deltaTime)
 {
     m_packetProcessor->processQueuedPackets();
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_W]) m_PlayerPosition.y -= XPilot::TICK_RATE * 100;
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_S]) m_PlayerPosition.y += XPilot::TICK_RATE * 100;
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_A]) m_PlayerPosition.x -= XPilot::TICK_RATE * 100;
-    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_D]) m_PlayerPosition.x += XPilot::TICK_RATE * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_W]) m_PlayerPosition.y -= deltaTime * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_S]) m_PlayerPosition.y += deltaTime * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_A]) m_PlayerPosition.x -= deltaTime * 100;
+    if (SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_D]) m_PlayerPosition.x += deltaTime * 100;
     if (m_PlayerPosition.x < 0) m_PlayerPosition.x = 0;
     if (m_PlayerPosition.x > XPilot::WORLD_SIZE) m_PlayerPosition.x = XPilot::WORLD_SIZE;
     if (m_PlayerPosition.y < 0) m_PlayerPosition.y = 0;
@@ -93,7 +83,7 @@ void XPilotClient::Update()
     m_World->tick();
 }
 
-void XPilotClient::Render(double alpha)
+void XPilotClient::Render()
 {
     SDL_SetRenderDrawColor(m_Renderer, 0, 0, 0, 255);
     SDL_RenderClear(m_Renderer);
