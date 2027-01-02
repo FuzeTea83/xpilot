@@ -125,6 +125,12 @@ void XPilotClient::RenderImGui()
                 serverPort = 0;
                 m_ConnectToWindowOpen = true;
             }
+            if (ImGui::MenuItem("Disconnect", 0, false, m_Connection && !m_Connection->isDisconnected()))
+            {
+                m_Connection->disconnect();
+                m_World.reset();
+                m_World = std::make_shared<ClientWorld>(*this, 0xAA);
+            }
             if (ImGui::MenuItem("Fullscreen", 0, m_Window->IsFullscreen())) m_Window->SetFullscreen(
                 !m_Window->IsFullscreen());
             ImGui::Separator();
