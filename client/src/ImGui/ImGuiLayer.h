@@ -15,6 +15,8 @@ public:
     static void EndFrame();
     static void OnEvent(Event& event);
 
+    static void SetStyle();
+
 private:
     static SDL_Renderer* s_Renderer;
 };
