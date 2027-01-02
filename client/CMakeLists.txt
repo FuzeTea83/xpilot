@@ -12,6 +12,7 @@ FetchContent_Declare(
         GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
         GIT_TAG release-3.2.22
 )
+set(SDL_LIBURING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(SDL3)
 
 # Dear ImGui
