@@ -128,8 +128,8 @@ void World::generateObstacles() const
 
         for (uint32_t i = 0; i < count; ++i)
         {
-            const uint16_t obstacleX = static_cast<uint16_t>(chunkX * XPilot::CHUNK_SIZE + dist(gen));
-            const uint16_t obstacleY = static_cast<uint16_t>(chunkY * XPilot::CHUNK_SIZE + dist(gen));
+            const uint16_t obstacleX = dist(gen);
+            const uint16_t obstacleY = dist(gen);
 
             _chunks[chunkIndex].obstacles.push_back({.position = glm::u16vec2(obstacleX, obstacleY)});
         }
